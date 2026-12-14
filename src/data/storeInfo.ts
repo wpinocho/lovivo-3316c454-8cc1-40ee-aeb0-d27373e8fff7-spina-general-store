@@ -11,17 +11,19 @@ export const STORE_INFO = {
   brand: "Spina",
   legalName: "Picaro Pacuaro",
   contactEmail: "picaro.pacuaro@gmail.com",
+  /** Domicilio del responsable (requerido en el aviso de privacidad). */
+  address: "Presa Sanalona 12, Col. Irrigación, C.P. 11500, Ciudad de México, México",
   /** Número en formato internacional sin "+" ni espacios, ej. "5215512345678". null = sin WhatsApp aún. */
   whatsapp: null as string | null,
   /** Texto de envío por defecto. Cada landing puede sobrescribirlo con su tiempo real. */
   defaultShipping:
-    "Enviamos a todo México. El tiempo estimado de entrega se indica en cada producto y te compartimos tu número de guía en cuanto sale tu pedido.",
+    "Envío gratis a todo México. El tiempo estimado de entrega se indica en cada producto y te compartimos tu número de guía en cuanto sale tu pedido.",
   footerTagline: "Productos útiles, bien elegidos, para tu día a día.",
 }
 
 /** Sellos de confianza que se muestran en todas las PDP (deben ser ciertos siempre). */
 export const TRUST_BADGES: { icon: "truck" | "lock" | "shield" | "chat" | "rotate"; label: string }[] = [
-  { icon: "truck", label: "Envío a todo México" },
+  { icon: "truck", label: "Envío gratis a todo México" },
   { icon: "lock", label: "Pago 100% seguro" },
   { icon: "shield", label: "Compra protegida" },
   { icon: "chat", label: "Atención personalizada" },

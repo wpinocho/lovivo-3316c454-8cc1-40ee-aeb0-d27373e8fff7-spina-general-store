@@ -45,7 +45,7 @@ export const IndexUI = ({ logic }: IndexUIProps) => {
             Productos que de verdad <span className="text-accent">resuelven</span>
           </h1>
           <p className="text-lg text-primary-foreground/70 mb-9 max-w-xl mx-auto">
-            Elegimos cosas útiles para tu día a día y te las enviamos a todo México.
+            Elegimos cosas útiles para tu día a día. Envío gratis a todo México.
           </p>
           <Button asChild size="lg" className="rounded-xl px-8 h-12 bg-accent text-accent-foreground hover:bg-accent/90">
             <a href="#products">Ver productos</a>

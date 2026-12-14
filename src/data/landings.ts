@@ -71,7 +71,7 @@ export const LANDINGS: Record<string, ProductLanding> = {
       "Segundo beneficio que responde una objeción",
       "Tercer beneficio sobre facilidad de uso",
     ],
-    shipping: "Entrega estimada de 2 a 5 días hábiles en todo México.",
+    shipping: "Envío gratis. Entrega estimada de 2 a 5 días hábiles en todo México.",
     problem: {
       title: "El problema que todos conocen",
       text: "Un párrafo corto que describe el dolor del cliente con sus propias palabras, y cómo este producto lo resuelve de forma simple.",

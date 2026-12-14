@@ -22,7 +22,7 @@ const PrivacyPolicy = () => {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold text-foreground">1. Responsable del Tratamiento</h2>
           <p className="text-foreground/80 leading-relaxed">
-            {STORE_INFO.legalName}, que opera la tienda en línea {storeName}, es responsable del tratamiento de tus datos personales. Este Aviso de Privacidad describe cómo recopilamos, usamos, almacenamos y protegemos tu información personal cuando utilizas nuestro sitio web y servicios.
+            {STORE_INFO.legalName}, que opera la tienda en línea {storeName}, con domicilio en {STORE_INFO.address}, es responsable del tratamiento de tus datos personales. Este Aviso de Privacidad describe cómo recopilamos, usamos, almacenamos y protegemos tu información personal cuando utilizas nuestro sitio web y servicios.
           </p>
         </section>
 
