@@ -1,3 +1,3 @@
-export const STORE_ID = "3dc97d65-fb22-4d07-9137-0a65426d84df";
+export const STORE_ID = "3316c454-8cc1-40ee-aeb0-d27373e8fff7";
 export const STRIPE_PUBLISHABLE_KEY =
   "pk_live_51Rk9SNP66p9BDoW4lgxDnuqvNZYEaL400FCX0GStvuaslkEMBZNRqln5M5bDcBSBmFmR7hlY0pDcA4u4VIi8CRIg00KkqRzlVs";
