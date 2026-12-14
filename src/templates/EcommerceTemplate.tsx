@@ -12,6 +12,7 @@ import { useCart } from '@/contexts/CartContext'
 import { useCollections } from '@/hooks/useCollections'
 import { Input } from '@/components/ui/input'
 import { ScrollLink } from '@/components/ScrollLink'
+import { STORE_INFO } from '@/data/storeInfo'
 
 /**
  * EDITABLE TEMPLATE - EcommerceTemplate
@@ -48,7 +49,7 @@ export const EcommerceTemplate = ({
   const { hasCollections, loading: loadingCollections } = useCollections()
 
   const header = (
-    <div className={`py-2 ${headerClassName}`}>
+    <div className={`py-3 border-b border-border/60 bg-background/90 backdrop-blur ${headerClassName ?? ''}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -71,12 +72,6 @@ export const EcommerceTemplate = ({
               >
                 Productos
               </ScrollLink>
-              <Link 
-                to="/blog" 
-                className="text-foreground/70 hover:text-foreground transition-colors"
-              >
-                Blog
-              </Link>
             </nav>
           </div>
 
@@ -116,57 +111,69 @@ export const EcommerceTemplate = ({
   )
 
   const footer = (
-    <div className={`bg-primary text-primary-foreground py-12 ${footerClassName}`}>
+    <div className={`bg-primary text-primary-foreground py-12 ${footerClassName ?? ''}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand */}
           <div>
-            <BrandLogoLeft />
-            <p className="mt-4 text-primary-foreground/70">
-              Tu general store de confianza. Productos útiles para todos los días.
+            <BrandLogoLeft variant="light" />
+            <p className="mt-4 text-primary-foreground/70 max-w-xs">
+              {STORE_INFO.footerTagline}
             </p>
           </div>
 
-          {/* Links */}
+          {/* Ayuda */}
           <div>
-            <h3 className="font-semibold mb-4">Enlaces</h3>
+            <h3 className="font-semibold mb-4">Ayuda</h3>
             <div className="space-y-2">
-              <Link 
-                to="/" 
+              <Link
+                to="/orders/track"
                 className="block text-primary-foreground/70 hover:text-primary-foreground transition-colors"
               >
-                Inicio
+                Rastrear mi pedido
               </Link>
-              <Link 
-                to="/blog" 
+              <a
+                href={`mailto:${STORE_INFO.contactEmail}`}
                 className="block text-primary-foreground/70 hover:text-primary-foreground transition-colors"
               >
-                Blog
-              </Link>
-              <Link 
-                to="/terminos-y-condiciones" 
-                className="block text-primary-foreground/70 hover:text-primary-foreground transition-colors"
-              >
-                Términos y Condiciones
-              </Link>
-              <Link 
-                to="/aviso-de-privacidad" 
-                className="block text-primary-foreground/70 hover:text-primary-foreground transition-colors"
-              >
-                Aviso de Privacidad
-              </Link>
+                {STORE_INFO.contactEmail}
+              </a>
+              {STORE_INFO.whatsapp && (
+                <a
+                  href={`https://wa.me/${STORE_INFO.whatsapp}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+                >
+                  WhatsApp
+                </a>
+              )}
             </div>
           </div>
 
-          {/* Social Links */}
+          {/* Legal + redes */}
           <div>
-            <h3 className="font-semibold mb-4">Síguenos</h3>
+            <h3 className="font-semibold mb-4">Legal</h3>
+            <div className="space-y-2 mb-6">
+              <Link
+                to="/terminos-y-condiciones"
+                className="block text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+              >
+                Términos y condiciones
+              </Link>
+              <Link
+                to="/aviso-de-privacidad"
+                className="block text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+              >
+                Aviso de privacidad
+              </Link>
+            </div>
             <SocialLinks />
           </div>
         </div>
 
-        <div className="mt-8 pt-8 border-t border-primary-foreground/20 text-center text-primary-foreground/70">
-          <p>&copy; {new Date().getFullYear()} Spina. Todos los derechos reservados.</p>
+        <div className="mt-10 pt-8 border-t border-primary-foreground/15 text-center text-sm text-primary-foreground/60">
+          <p>&copy; {new Date().getFullYear()} {STORE_INFO.brand}. Operado por {STORE_INFO.legalName}.</p>
         </div>
       </div>
     </div>

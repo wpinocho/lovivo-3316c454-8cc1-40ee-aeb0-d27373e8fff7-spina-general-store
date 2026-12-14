@@ -15,7 +15,8 @@ import {
   ShieldCheck,
   RotateCcw,
   Lock,
-  ChevronRight,
+  Check,
+  MessageCircle,
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { cn } from "@/lib/utils"
@@ -41,13 +42,25 @@ import ProductExpressCheckout from "@/components/ProductExpressCheckout"
 import { SEO } from "@/components/SEO"
 import { useSettings } from "@/contexts/SettingsContext"
 import { productJsonLd, breadcrumbJsonLd, plainText } from "@/lib/seo/jsonld"
+import { getLanding } from "@/data/landings"
+import { STORE_INFO, TRUST_BADGES } from "@/data/storeInfo"
+import { LandingSections } from "@/components/landing/LandingSections"
+
+const TRUST_ICONS = {
+  truck: Truck,
+  lock: Lock,
+  shield: ShieldCheck,
+  chat: MessageCircle,
+  rotate: RotateCcw,
+}
 
 /**
- * EDITABLE UI COMPONENT - ProductPageUI (Premium Redesign)
+ * EDITABLE UI COMPONENT - ProductPageUI (Spina, PDP tipo landing)
  *
- * Layout asimétrico 7/5, galería con thumbnails verticales (desktop),
- * tipografía editorial, highlights con íconos, acordeones de detalle,
- * sticky info column en desktop. Lógica intacta — solo presentación.
+ * Arriba: galería + bloque de compra. Abajo: secciones de landing que
+ * salen de src/data/landings.ts según el slug del producto. Sin
+ * navegación hacia otros productos para no distraer al tráfico de anuncios.
+ * Lógica intacta — solo presentación.
  */
 
 interface ProductPageUIProps {
@@ -144,6 +157,10 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
   const vendor = logic.product.vendor || logic.product.product_type
 
   const product = logic.product
+  const landing = getLanding(product.slug)
+  const accentStyle = landing?.accent
+    ? ({ "--accent": landing.accent } as React.CSSProperties)
+    : undefined
   const seoTitle = product.title
   const seoDescription = plainText(product.description, 160) || `Compra ${product.title} en ${storeName}.`
   const seoImage = product.images?.[0]
@@ -171,38 +188,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
         jsonLd={[productSchema, breadcrumbs]}
       />
     <EcommerceTemplate hideFloatingCartOnMobile>
-      <div className="max-w-[1400px] mx-auto">
-        {/* Breadcrumbs */}
-        <nav
-          aria-label="Migas de pan"
-          className="mb-6 hidden md:flex items-center gap-1.5 text-xs text-muted-foreground"
-        >
-          <Link to="/" className="hover:text-foreground transition-colors">
-            Inicio
-          </Link>
-          <ChevronRight className="h-3 w-3" />
-          <Link
-            to="/"
-            className="hover:text-foreground transition-colors"
-          >
-            Productos
-          </Link>
-          <ChevronRight className="h-3 w-3" />
-          <span className="text-foreground/80 truncate max-w-[280px]">
-            {logic.product.title}
-          </span>
-        </nav>
-
-        {/* Mobile back link */}
-        <button
-          type="button"
-          onClick={logic.handleNavigateBack}
-          className="md:hidden mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Seguir comprando
-        </button>
-
+      <div className="max-w-[1400px] mx-auto" style={accentStyle}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* ========== GALLERY (lg:col-span-7, sticky on desktop) ========== */}
           <div className="lg:col-span-7 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)]">
@@ -314,14 +300,19 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
           <div className="lg:col-span-5 space-y-8">
             {/* Title block */}
             <div className="space-y-3">
-              {vendor && (
-                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground font-medium">
-                  {vendor}
+              {(landing?.eyebrow || vendor) && (
+                <p className="text-xs uppercase tracking-[0.2em] text-accent font-semibold">
+                  {landing?.eyebrow || vendor}
                 </p>
               )}
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight leading-[1.1]">
+              <h1 className="font-montserrat text-3xl md:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-[1.1] text-balance">
                 {logic.product.title}
               </h1>
+              {landing?.subtitle && (
+                <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
+                  {landing.subtitle}
+                </p>
+              )}
 
               {/* Price block */}
               <div className="flex items-baseline gap-3 pt-2">
@@ -339,7 +330,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                         {logic.formatMoney(logic.currentCompareAt)}
                       </span>
                       {discountPct > 0 && (
-                        <span className="text-sm font-medium text-primary">
+                        <span className="text-xs font-semibold rounded-full bg-accent/10 text-accent px-2.5 py-1">
                           Ahorra {discountPct}%
                         </span>
                       )}
@@ -354,26 +345,31 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                   <BOGOLabel productId={logic.product.id} />
                 </div>
               )}
+              {landing?.bullets && landing.bullets.length > 0 && (
+                <ul className="space-y-2.5 pt-3">
+                  {landing.bullets.map((b, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-[15px] leading-snug">
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                      <span className="text-foreground/85">{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {/* Highlights row */}
             <div className="grid grid-cols-2 gap-3 py-4 border-y border-border/60">
-              <div className="flex items-center gap-2.5 text-xs">
-                <Truck className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-foreground/80">Envío rápido</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <ShieldCheck className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-foreground/80">Garantía 30 días</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <RotateCcw className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-foreground/80">Devolución sin costo</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs">
-                <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-foreground/80">Pago seguro</span>
-              </div>
+              {TRUST_BADGES.map((badge) => {
+                const Icon = TRUST_ICONS[badge.icon]
+                return (
+                  <div key={badge.label} className="flex items-center gap-2.5 text-xs">
+                    <Icon className="h-4 w-4 text-accent shrink-0" />
+                    <span className="text-foreground/80">{badge.label}</span>
+                  </div>
+                )
+              })}
             </div>
 
             {/* Selling Plan Selector */}
@@ -584,7 +580,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 <Button
                   onClick={logic.handleBuyNow}
                   disabled={!!logic.isPriceResolving}
-                  className="w-full h-14 text-base tracking-wide rounded-md"
+                  className="w-full h-14 text-base font-semibold tracking-wide rounded-xl bg-accent text-accent-foreground hover:bg-accent/90"
                   size="lg"
                 >
                   Comprar ahora
@@ -595,7 +591,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 onClick={logic.handleAddToCart}
                 disabled={!logic.inStock || !!logic.isPriceResolving}
                 variant={logic.inStock ? "outline" : "default"}
-                className="w-full h-14 text-base tracking-wide rounded-md"
+                className="w-full h-14 text-base tracking-wide rounded-xl"
                 size="lg"
               >
                 <ShoppingCart className="mr-2 h-4 w-4" />
@@ -643,35 +639,33 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
 
               <AccordionItem value="shipping">
                 <AccordionTrigger className="text-sm font-medium uppercase tracking-wider">
-                  Envío y devoluciones
+                  Envío y entrega
                 </AccordionTrigger>
                 <AccordionContent className="text-sm text-muted-foreground space-y-2">
+                  <p>{landing?.shipping || STORE_INFO.defaultShipping}</p>
                   <p>
-                    Envío a todo el país. Tiempo estimado de entrega: 2 a 5
-                    días hábiles.
-                  </p>
-                  <p>
-                    Cuentas con 30 días para solicitar tu devolución sin
-                    costo adicional.
-                  </p>
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="care">
-                <AccordionTrigger className="text-sm font-medium uppercase tracking-wider">
-                  Cuidado del producto
-                </AccordionTrigger>
-                <AccordionContent className="text-sm text-muted-foreground">
-                  <p>
-                    Conserva en lugar fresco y seco, alejado de la luz solar
-                    directa. Sigue las indicaciones de uso descritas en el
-                    empaque.
+                    ¿Dudas con tu pedido? Escríbenos a{" "}
+                    <a className="underline" href={`mailto:${STORE_INFO.contactEmail}`}>
+                      {STORE_INFO.contactEmail}
+                    </a>
+                    .
                   </p>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
           </div>
         </div>
+
+        {landing && (
+          <LandingSections
+            landing={landing}
+            productTitle={logic.product.title}
+            image={logic.displayImages?.[0] || logic.currentImage || undefined}
+            priceLabel={logic.isPriceResolving ? undefined : logic.formatMoney(logic.currentPrice)}
+            onBuy={logic.handleBuyNow}
+            canBuy={!!logic.inStock}
+          />
+        )}
       </div>
 
       {/* Sticky Add to Cart Bar */}
@@ -707,7 +701,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <Button onClick={logic.handleBuyNow} size="default" disabled={!!logic.isPriceResolving}>
+                <Button onClick={logic.handleBuyNow} size="default" disabled={!!logic.isPriceResolving} className="bg-accent text-accent-foreground hover:bg-accent/90">
                   Comprar ahora
                 </Button>
                 <Button
@@ -748,7 +742,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 <Button
                   onClick={logic.handleBuyNow}
                   size="sm"
-                  className="flex-1"
+                  className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90"
                   disabled={!!logic.isPriceResolving}
                 >
                   Comprar ahora

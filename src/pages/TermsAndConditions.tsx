@@ -1,6 +1,7 @@
 import { EcommerceTemplate } from '@/templates/EcommerceTemplate'
 import { useSettings } from '@/contexts/SettingsContext'
 import { SEO } from '@/components/SEO'
+import { STORE_INFO } from '@/data/storeInfo'
 
 const TermsAndConditions = () => {
   const { storeName } = useSettings()
@@ -16,7 +17,7 @@ const TermsAndConditions = () => {
     <EcommerceTemplate>
       <div className="max-w-3xl mx-auto py-8 px-4 space-y-8">
         <h1 className="text-3xl font-bold text-foreground">Términos y Condiciones</h1>
-        <p className="text-muted-foreground text-sm">Última actualización: abril 2025</p>
+        <p className="text-muted-foreground text-sm">Última actualización: diciembre 2026</p>
 
         <section className="space-y-3">
           <h2 className="text-xl font-semibold text-foreground">1. Aceptación de los Términos</h2>
@@ -63,7 +64,7 @@ const TermsAndConditions = () => {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold text-foreground">7. Devoluciones y Reembolsos</h2>
           <p className="text-foreground/80 leading-relaxed">
-            Si no estás satisfecho con tu compra, puedes solicitar una devolución dentro del plazo establecido en nuestra política de devoluciones. Los productos deben estar en su estado original, sin usar y con su empaque completo. Los reembolsos se procesarán al mismo método de pago utilizado en la compra original.
+            Si no estás satisfecho con tu compra, puedes solicitar una devolución escribiéndonos a <a className="underline" href={`mailto:${STORE_INFO.contactEmail}`}>{STORE_INFO.contactEmail}</a> dentro de los 30 días posteriores a la entrega. Los productos deben estar en su estado original, sin usar y con su empaque completo. Los reembolsos se procesarán al mismo método de pago utilizado en la compra original.
           </p>
         </section>
 
@@ -91,7 +92,7 @@ const TermsAndConditions = () => {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold text-foreground">11. Contacto</h2>
           <p className="text-foreground/80 leading-relaxed">
-            Si tienes preguntas sobre estos Términos y Condiciones, puedes contactarnos a través de los canales de atención disponibles en nuestro sitio web.
+            Si tienes preguntas sobre estos Términos y Condiciones, puedes escribirnos a <a className="underline" href={`mailto:${STORE_INFO.contactEmail}`}>{STORE_INFO.contactEmail}</a>.
           </p>
         </section>
       </div>

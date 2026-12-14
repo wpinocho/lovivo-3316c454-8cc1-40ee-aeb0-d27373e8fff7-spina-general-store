@@ -30,6 +30,7 @@ const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const PendingPayment = lazy(() => import('./pages/PendingPayment'));
 const OrderTrack = lazy(() => import('./pages/OrderTrack'));
+const PdpPreview = lazy(() => import('./pages/PdpPreview'));
 
 const queryClient = new QueryClient();
 
@@ -85,6 +86,7 @@ const App = () => (
                         <Route path="/pago-pendiente/:orderId" element={<PendingPayment />} />
                         <Route path="/orders/track" element={<OrderTrack />} />
                         <Route path="/orders/track/:token" element={<OrderTrack />} />
+                        <Route path="/plantilla-pdp" element={<PdpPreview />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </Suspense>
