@@ -39,14 +39,20 @@ export const IndexUI = ({ logic }: IndexUIProps) => {
       showCart={true}>
 
       {/* Hero Section */}
-      <section className="bg-background py-12 border-b">
+      <section className="bg-secondary py-16 md:py-24 border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold text-foreground mb-4">
-            Descubre Nuestros Productos
-          </h1>
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            ​
+          <p className="text-sm font-semibold uppercase tracking-widest text-accent mb-4">
+            Spina General Store
           </p>
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-foreground mb-5">
+            Todo lo que necesitas, en un solo lugar
+          </h1>
+          <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
+            Productos útiles para tu día a día, con envíos a todo México.
+          </p>
+          <Button asChild size="lg" className="rounded-full px-8">
+            <a href="#products">Ver productos</a>
+          </Button>
         </div>
       </section>
 
@@ -106,7 +112,7 @@ export const IndexUI = ({ logic }: IndexUIProps) => {
             <h2 className="text-2xl font-bold text-foreground">
               {selectedCollectionId ?
               `Productos de ${collections.find((c) => c.id === selectedCollectionId)?.name || 'Colección'}` :
-              'Productos Destacados'
+              'Todos los productos'
               }
             </h2>
             {selectedCollectionId &&

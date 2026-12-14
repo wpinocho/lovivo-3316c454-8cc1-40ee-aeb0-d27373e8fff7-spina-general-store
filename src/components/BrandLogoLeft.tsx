@@ -1,16 +1,22 @@
+import { useState } from 'react';
+
 export const BrandLogoLeft = () => {
+  const [logoFailed, setLogoFailed] = useState(false);
+
   return (
-    <a href="/" aria-label="Home" className="ml-2 flex items-center">
-      {/* TEMPLATE: Replace /logo.png with your brand logo */}
-      <img 
-        src="/logo.png"
-        alt="Logo"
-        className="h-8 w-auto object-contain" 
-        onError={(e) => {
-          e.currentTarget.style.display = 'none';
-          e.currentTarget.parentElement!.innerHTML = '<span class="text-xl font-bold text-black">YourBrand</span>';
-        }}
-      />
+    <a href="/" aria-label="Spina - Inicio" className="ml-2 flex items-center">
+      {logoFailed ? (
+        <span className="text-2xl font-bold tracking-tight">
+          Spina<span className="text-accent">.</span>
+        </span>
+      ) : (
+        <img
+          src="/logo.png"
+          alt="Spina"
+          className="h-8 w-auto object-contain"
+          onError={() => setLogoFailed(true)}
+        />
+      )}
     </a>
-  )
-}
+  );
+};
