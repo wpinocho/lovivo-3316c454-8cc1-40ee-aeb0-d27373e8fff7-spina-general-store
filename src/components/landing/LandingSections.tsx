@@ -200,6 +200,23 @@ export const LandingSections = ({
         </section>
       )}
 
+      {/* Datos en grande */}
+      {landing.stats && (
+        <section className={`${BLEED} bg-accent px-4 sm:px-6 lg:px-8 py-9 md:py-14 text-accent-foreground`}>
+          <div className="mx-auto max-w-4xl space-y-5 md:space-y-8">
+            {landing.stats.title && <SectionTitle>{landing.stats.title}</SectionTitle>}
+            <dl className="grid grid-cols-3 divide-x divide-accent-foreground/25 text-center">
+              {landing.stats.items.map((stat) => (
+                <div key={stat.label} className="flex flex-col-reverse justify-end gap-1 px-2 md:px-6">
+                  <dt className="text-xs leading-snug text-accent-foreground/85 md:text-base">{stat.label}</dt>
+                  <dd className="whitespace-nowrap font-montserrat text-[1.7rem] font-bold leading-tight md:text-5xl">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
+
       {/* Pasos */}
       {landing.steps && landing.steps.items.length > 0 && (
         <section className="py-10 md:py-16">
@@ -244,10 +261,10 @@ export const LandingSections = ({
                 <div className="p-3 md:p-4 text-center text-muted-foreground">{landing.comparison.theirs}</div>
               </div>
               {landing.comparison.rows.map((row, i) => (
-                <div key={i} className="grid grid-cols-[1.4fr_1fr_1fr] items-center border-t border-border/60 text-sm">
-                  <div className="p-3 md:p-4">{row.label}</div>
-                  <div className="p-3 md:p-4 text-center bg-accent/5"><Cell value={row.ours} highlight /></div>
-                  <div className="p-3 md:p-4 text-center"><Cell value={row.theirs} /></div>
+                <div key={i} className="grid grid-cols-[1.4fr_1fr_1fr] border-t border-border/60 text-sm">
+                  <div className="self-center p-3 md:p-4">{row.label}</div>
+                  <div className="flex items-center justify-center p-3 md:p-4 bg-accent/5"><Cell value={row.ours} highlight /></div>
+                  <div className="flex items-center justify-center p-3 md:p-4"><Cell value={row.theirs} /></div>
                 </div>
               ))}
             </div>
@@ -305,7 +322,7 @@ export const LandingSections = ({
         <section className={`${BLEED} relative overflow-hidden bg-primary text-primary-foreground`}>
           {landing.closing?.image && (
             <>
-              <img src={landing.closing.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={landing.closing.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
               <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/70 to-primary/20" />
             </>
           )}

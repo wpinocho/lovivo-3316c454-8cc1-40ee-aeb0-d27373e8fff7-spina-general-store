@@ -58,6 +58,8 @@ export interface ProductLanding {
   how?: { title: string; text: string; image?: string; imageAlt?: string; points?: string[] }
   /** Beneficios en tarjetas. */
   benefits?: { title?: string; items: { icon: LandingIcon; title: string; text: string }[] }
+  /** Datos del producto en grande, ej. cuánto rinde. Solo medidas reales. */
+  stats?: { title?: string; items: { value: string; label: string }[] }
   /** Cómo se usa, en pasos. */
   steps?: { title?: string; items: { title: string; text: string; image?: string; imageAlt?: string }[] }
   /** Comparación contra la alternativa común. */
@@ -158,13 +160,12 @@ export const LANDINGS: Record<string, ProductLanding> = {
         { title: "Cuello", text: "A tu medida" },
       ],
     },
-    benefits: {
-      title: "Por qué te va a gustar",
+    stats: {
+      title: "Un rollo rinde",
       items: [
-        { icon: "moon", title: "Trabaja mientras duermes", text: "Te la pones y te olvidas." },
-        { icon: "scissors", title: "A tu medida", text: "La cortas con tijeras para cada zona." },
-        { icon: "rotate", title: "Se reutiliza", text: "No tiras un parche cada noche." },
-        { icon: "clock", title: "Sin agujas", text: "Dos minutos antes de dormir." },
+        { value: "3 m", label: "de cinta, de 4 cm de ancho" },
+        { value: "30", label: "tiras de 10 cm, aprox." },
+        { value: "Hasta 7", label: "noches con la misma tira" },
       ],
     },
     steps: {

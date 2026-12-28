@@ -50,7 +50,7 @@ export const ProductGallery = ({ images, fit = "contain", badge, focus }: Produc
 
   return (
     <div className="space-y-2.5 md:space-y-4 lg:mx-auto lg:max-w-[calc(100vh-15rem)]">
-      <div className="relative -mx-4 sm:mx-0">
+      <div className="relative -mx-4 -mt-6 sm:mx-0 sm:mt-0">
         <Carousel setApi={setApi} aria-label="Fotos del producto">
           <CarouselContent className="ml-0">
             {images.map((image, i) => (
