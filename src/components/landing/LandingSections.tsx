@@ -178,15 +178,24 @@ export const LandingSections = ({
             {landing.steps.title && <SectionTitle>{landing.steps.title}</SectionTitle>}
             <ol className="grid gap-6 md:grid-cols-3">
               {landing.steps.items.map((step, i) => (
-                <li key={i} className="text-center space-y-3">
+                <li
+                  key={i}
+                  className={
+                    step.image
+                      ? "grid grid-cols-[7.5rem_1fr] items-center gap-4 md:block md:space-y-3 md:text-center"
+                      : "text-center space-y-3"
+                  }
+                >
                   {step.image ? (
                     <img src={step.image} alt={step.imageAlt ?? ""} loading="lazy" className="w-full aspect-square object-cover rounded-2xl bg-muted" />
                   ) : null}
-                  <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-montserrat font-bold">
-                    {i + 1}
-                  </span>
-                  <h3 className="font-montserrat font-bold text-lg">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">{step.text}</p>
+                  <div className="space-y-2 md:space-y-3">
+                    <span className={`flex h-8 w-8 md:h-10 md:w-10 md:mx-auto items-center justify-center rounded-full bg-primary text-primary-foreground font-montserrat font-bold ${step.image ? "" : "mx-auto"}`}>
+                      {i + 1}
+                    </span>
+                    <h3 className="font-montserrat font-bold text-lg">{step.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed max-w-xs md:mx-auto">{step.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>

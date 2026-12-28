@@ -716,6 +716,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
       {/* Sticky Add to Cart Bar */}
       {logic.inStock && (
         <div
+          style={accentStyle}
           className={cn(
             "fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t shadow-lg transition-transform duration-300 ease-out pb-[env(safe-area-inset-bottom)]",
             ctaInView ? "translate-y-full" : "translate-y-0"
