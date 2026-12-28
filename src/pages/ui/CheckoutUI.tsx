@@ -14,6 +14,7 @@ import StripePayment from "@/components/StripePayment";
 import { PaypalExpressButton } from "@/components/PaypalExpressButton";
 import { HeadlessCheckout } from "@/components/headless/HeadlessCheckout";
 import { BrandLogoLeft } from "@/components/BrandLogoLeft";
+import { useReturnPath } from "@/components/landing/pdpNavigation";
 import { useURLCheckoutParams } from "@/hooks/useURLCheckoutParams";
 import { useTokenCheckout } from "@/hooks/useTokenCheckout";
 import { formatMoney } from "@/lib/money";
@@ -38,6 +39,8 @@ export default function CheckoutUI() {
   const { params, hasParams } = useURLCheckoutParams();
   const { isLoadingToken, tokenError, hasToken } = useTokenCheckout();
   const navigate = useNavigate();
+  // Regresa al producto y no a la portada (regla de las páginas de producto)
+  const returnPath = useReturnPath();
   const { paymentMethods, stripeAccountId, chargeType, isLoading: isSettingsLoading } = useSettings();
   const [linkAuthenticated, setLinkAuthenticated] = useState(false);
   // Track whether the on-page Stripe AddressElement has a complete address.
@@ -129,7 +132,7 @@ export default function CheckoutUI() {
           {/* Minimal checkout header - logo only */}
           <header className="border-b bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-              <BrandLogoLeft />
+              <BrandLogoLeft to={returnPath} />
             </div>
           </header>
           <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -433,7 +436,7 @@ export default function CheckoutUI() {
                       
                       {/* CTA Button */}
                       <Button 
-                        onClick={() => navigate('/')}
+                        onClick={() => navigate(returnPath)}
                         className="mt-4"
                       >
                         Comenzar a Comprar

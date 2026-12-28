@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom"
+import { useReturnPath } from "@/components/landing/pdpNavigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -44,15 +46,20 @@ interface CartUIProps {
 }
 
 export const CartUI = ({ logic }: CartUIProps) => {
+  // Regresa al producto y no a la portada (regla de las páginas de producto)
+  const returnPath = useReturnPath()
+  const navigate = useNavigate()
+  const goBack = () => navigate(returnPath)
+
   return (
-    <EcommerceTemplate pageTitle="Tu Carrito" showCart={false}>
+    <EcommerceTemplate pageTitle="Tu Carrito" showCart={false} returnTo={returnPath}>
       <div className="max-w-6xl mx-auto">
         {logic.isEmpty ? (
           <div className="text-center py-16">
             <ShoppingCart className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
             <h2 className="text-2xl font-semibold mb-4">Tu carrito está vacío</h2>
             <p className="text-muted-foreground mb-8 text-lg">Agrega algunos productos para comenzar tu compra</p>
-            <Button onClick={logic.handleNavigateHome} size="lg">Seguir Comprando</Button>
+            <Button onClick={goBack} size="lg">Seguir Comprando</Button>
           </div>
         ) : (
           <div className="grid lg:grid-cols-3 gap-8">
@@ -69,7 +76,7 @@ export const CartUI = ({ logic }: CartUIProps) => {
               />
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-semibold">Productos ({logic.itemCount})</h2>
-                <Button variant="ghost" onClick={logic.handleNavigateBack} className="text-muted-foreground">
+                <Button variant="ghost" onClick={goBack} className="text-muted-foreground">
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Seguir comprando
                 </Button>
@@ -274,7 +281,7 @@ export const CartUI = ({ logic }: CartUIProps) => {
                         <Button className="w-full" size="lg" onClick={() => { logic.onCheckoutStart(); logic.handleCreateCheckout() }} disabled={logic.isCreatingOrder}>
                           {logic.isCreatingOrder ? 'Procesando...' : 'Pagar'}
                         </Button>
-                        <Button variant="outline" className="w-full" onClick={logic.handleNavigateHome}>Seguir Comprando</Button>
+                        <Button variant="outline" className="w-full" onClick={goBack}>Seguir Comprando</Button>
                       </div>
                     </CardContent>
                 </Card>

@@ -19,7 +19,12 @@ import {
 import { User, LogOut, Package, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 
-export const ProfileMenu = () => {
+interface ProfileMenuProps {
+  /** En las páginas de producto, "Mis pedidos" abre en otra pestaña para no perder la página. */
+  newTab?: boolean
+}
+
+export const ProfileMenu = ({ newTab = false }: ProfileMenuProps) => {
   const { user, signOut, loading } = useAuth()
   const navigate = useNavigate()
   const [showAuthDialog, setShowAuthDialog] = useState(false)
@@ -29,8 +34,10 @@ export const ProfileMenu = () => {
     toast.success('Signed out')
   }
 
+  const go = (path: string) => (newTab ? window.open(path, '_blank', 'noopener') : navigate(path))
+
   const handleMyOrders = () => {
-    navigate('/mis-pedidos')
+    go('/mis-pedidos')
   }
 
   if (loading) {
@@ -86,7 +93,7 @@ export const ProfileMenu = () => {
           My Orders
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={() => navigate('/mis-suscripciones')}>
+        <DropdownMenuItem onClick={() => go('/mis-suscripciones')}>
           <RefreshCw className="mr-2 h-4 w-4" />
           My Subscriptions
         </DropdownMenuItem>

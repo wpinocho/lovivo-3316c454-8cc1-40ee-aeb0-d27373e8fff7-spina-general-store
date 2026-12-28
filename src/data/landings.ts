@@ -33,7 +33,21 @@ export type LandingIcon =
   | "scissors"
   | "rotate"
 
+/** Secciones de la landing que pueden salir en el menú, en el orden de la página. */
+export type LandingNavKey = "how" | "zones" | "steps" | "guarantee" | "faq"
+
+/** Id de cada sección en la página y su texto en el menú. */
+export const LANDING_NAV: Record<LandingNavKey, { id: string; label: string }> = {
+  how: { id: "como-funciona", label: "Cómo funciona" },
+  zones: { id: "zonas", label: "Dónde se usa" },
+  steps: { id: "como-se-usa", label: "Cómo se usa" },
+  guarantee: { id: "garantia", label: "Garantía" },
+  faq: { id: "preguntas", label: "Preguntas" },
+}
+
 export interface ProductLanding {
+  /** Cambia el texto de alguna opción del menú solo en este producto. */
+  nav?: Partial<Record<LandingNavKey, string>>
   /** Texto pequeño arriba del título, ej. "Alivio en casa". */
   eyebrow?: string
   /** Promesa principal en una línea, debajo del título. */
@@ -106,6 +120,7 @@ export const LANDINGS: Record<string, ProductLanding> = {
     eyebrow: "Cuidado de noche",
     subtitle: "Pégala en el entrecejo o la frente, duerme y despierta con la piel más lisa a la vista.",
     accent: "16 42% 46%",
+    nav: { zones: "Dónde se pone" },
     gallery: [
       { src: `${CINTA}/g-promesa.webp`, alt: "Despierta con la piel más lisa a la vista. Mujer con una tira de cinta en la frente" },
       { src: `${CINTA}/g-como-funciona.webp`, alt: "No es una crema, sostiene tu piel. Dibujo de la piel sin cinta y con cinta" },
@@ -213,6 +228,25 @@ export const LANDINGS: Record<string, ProductLanding> = {
     ],
     closing: { title: "Que tu piel también descanse", image: `${CINTA}/dormida.webp` },
   },
+}
+
+/**
+ * Menú de una página de producto: solo secciones que ese producto sí tiene.
+ * Para sumar una sección (por ejemplo, opiniones reales) agrégala a
+ * LANDING_NAV y ponle su `id` en LandingSections.
+ */
+export const getLandingNav = (landing: ProductLanding | null): { id: string; label: string }[] => {
+  if (!landing) return []
+  const has: Record<LandingNavKey, boolean> = {
+    how: !!landing.how,
+    zones: !!landing.zones?.items.length,
+    steps: !!landing.steps?.items.length,
+    guarantee: !!landing.guarantee,
+    faq: !!landing.faq?.length,
+  }
+  return (Object.keys(LANDING_NAV) as LandingNavKey[])
+    .filter((key) => has[key])
+    .map((key) => ({ id: LANDING_NAV[key].id, label: landing.nav?.[key] ?? LANDING_NAV[key].label }))
 }
 
 export const getLanding = (slug?: string | null): ProductLanding | null =>

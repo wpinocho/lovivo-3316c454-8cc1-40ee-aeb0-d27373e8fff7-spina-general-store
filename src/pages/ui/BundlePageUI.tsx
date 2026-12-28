@@ -3,7 +3,8 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EcommerceTemplate } from "@/templates/EcommerceTemplate"
 import { ArrowLeft, ShoppingCart, Check, Package } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
+import { useRememberProduct } from "@/components/landing/pdpNavigation"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
 import {
@@ -35,9 +36,12 @@ const ImageWithFallback = ({ src, alt, className }: { src: string; alt: string; 
 }
 
 export const BundlePageUI = ({ logic }: BundlePageUIProps) => {
+  const { pathname } = useLocation()
+  useRememberProduct(logic.bundle ? pathname : undefined)
+
   if (logic.loading) {
     return (
-      <EcommerceTemplate>
+      <EcommerceTemplate sections={[]}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <Skeleton className="aspect-square rounded-lg" />
           <div className="space-y-4">
@@ -97,7 +101,7 @@ export const BundlePageUI = ({ logic }: BundlePageUIProps) => {
         storeName={storeName}
         jsonLd={[schema, breadcrumbs]}
       />
-    <EcommerceTemplate>
+    <EcommerceTemplate sections={[]}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Images */}
         <div className="space-y-4">

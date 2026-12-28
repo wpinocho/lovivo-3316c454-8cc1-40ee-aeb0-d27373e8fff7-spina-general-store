@@ -25,7 +25,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import type { LandingIcon, ProductLanding } from "@/data/landings"
+import { LANDING_NAV, type LandingIcon, type ProductLanding } from "@/data/landings"
 
 /**
  * EDITABLE UI - Secciones de landing debajo de la PDP.
@@ -122,7 +122,7 @@ export const LandingSections = ({
 
       {/* Cómo funciona */}
       {landing.how && (
-        <section className={`${BLEED} px-4 sm:px-6 lg:px-8 py-10 md:py-16 bg-secondary/70`}>
+        <section id={LANDING_NAV.how.id} className={`scroll-mt-14 ${BLEED} px-4 sm:px-6 lg:px-8 py-10 md:py-16 bg-secondary/70`}>
           <div className="mx-auto max-w-5xl grid items-center gap-6 md:grid-cols-2 md:gap-12">
             <div className="space-y-3 md:order-2">
               <h2 className="font-montserrat text-2xl md:text-4xl font-bold tracking-tight text-balance">{landing.how.title}</h2>
@@ -139,7 +139,7 @@ export const LandingSections = ({
               )}
             </div>
             {landing.how.image && (
-              <img src={landing.how.image} alt={landing.how.imageAlt ?? ""} loading="lazy" className="w-full rounded-2xl" />
+              <img src={landing.how.image} alt={landing.how.imageAlt ?? ""} className="w-full rounded-2xl" />
             )}
           </div>
         </section>
@@ -147,7 +147,7 @@ export const LandingSections = ({
 
       {/* Zonas de uso */}
       {landing.zones && landing.zones.items.length > 0 && (
-        <section className="py-10 md:py-16">
+        <section id={LANDING_NAV.zones.id} className="scroll-mt-14 py-10 md:py-16">
           <div className={landing.zones.image ? "grid md:grid-cols-2 gap-8 md:gap-10 items-center" : "max-w-2xl mx-auto"}>
             {landing.zones.image && (
               <img
@@ -219,7 +219,7 @@ export const LandingSections = ({
 
       {/* Pasos */}
       {landing.steps && landing.steps.items.length > 0 && (
-        <section className="py-10 md:py-16">
+        <section id={LANDING_NAV.steps.id} className="scroll-mt-14 py-10 md:py-16">
           <div className="max-w-5xl mx-auto space-y-6 md:space-y-10">
             {landing.steps.title && <SectionTitle>{landing.steps.title}</SectionTitle>}
             <ol className="grid gap-6 md:grid-cols-3">
@@ -274,7 +274,7 @@ export const LandingSections = ({
 
       {/* Garantía */}
       {landing.guarantee && (
-        <section className="py-10 md:py-14">
+        <section id={LANDING_NAV.guarantee.id} className="scroll-mt-14 py-10 md:py-14">
           <div className={`max-w-4xl mx-auto overflow-hidden rounded-2xl bg-primary text-primary-foreground ${landing.guarantee.image ? "md:grid md:grid-cols-2" : ""}`}>
             {landing.guarantee.image && (
               <img src={landing.guarantee.image} alt={landing.guarantee.imageAlt ?? ""} loading="lazy" className="aspect-[4/3] w-full object-cover object-[50%_35%] md:aspect-auto md:h-full" />
@@ -302,7 +302,7 @@ export const LandingSections = ({
 
       {/* FAQ */}
       {landing.faq && landing.faq.length > 0 && (
-        <section className="py-10 md:py-16 border-t border-border/60">
+        <section id={LANDING_NAV.faq.id} className="scroll-mt-14 py-10 md:py-16 border-t border-border/60">
           <div className="max-w-2xl mx-auto space-y-8">
             <SectionTitle>Preguntas frecuentes</SectionTitle>
             <Accordion type="single" collapsible className="w-full">

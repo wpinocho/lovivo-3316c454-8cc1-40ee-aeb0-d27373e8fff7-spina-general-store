@@ -18,7 +18,7 @@ import {
   Check,
   MessageCircle,
 } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useLocation, useParams } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import {
   Accordion,
@@ -35,9 +35,10 @@ import ProductExpressCheckout from "@/components/ProductExpressCheckout"
 import { SEO } from "@/components/SEO"
 import { useSettings } from "@/contexts/SettingsContext"
 import { productJsonLd, breadcrumbJsonLd, plainText } from "@/lib/seo/jsonld"
-import { getLanding } from "@/data/landings"
+import { getLanding, getLandingNav } from "@/data/landings"
 import { STORE_INFO, TRUST_BADGES } from "@/data/storeInfo"
 import { LandingSections } from "@/components/landing/LandingSections"
+import { useRememberProduct } from "@/components/landing/pdpNavigation"
 import { PackPicker } from "@/components/landing/PackPicker"
 import { ProductGallery } from "@/components/landing/ProductGallery"
 import { DeliveryEstimate } from "@/components/landing/DeliveryEstimate"
@@ -87,6 +88,11 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
   const { ref: ctaRef, inView: ctaInView } = useInView({ threshold: 0 })
   // Hooks siempre antes de cualquier early return (Rules of Hooks)
   const { storeName, currencyCode } = useSettings()
+  // Menú con las secciones de esta página; el carrito y el pago regresan aquí
+  const { slug } = useParams<{ slug: string }>()
+  const { pathname } = useLocation()
+  const sections = getLandingNav(getLanding(slug))
+  useRememberProduct(logic.product ? pathname : undefined)
 
   const displayImage =
     logic.displayImages?.[0] ||
@@ -116,7 +122,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
 
   if (logic.loading) {
     return (
-      <EcommerceTemplate>
+      <EcommerceTemplate sections={sections}>
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <Skeleton className="aspect-square rounded-lg lg:col-span-7" />
           <div className="space-y-4 lg:col-span-5">
@@ -203,7 +209,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
         storeName={storeName}
         jsonLd={[productSchema, breadcrumbs]}
       />
-    <EcommerceTemplate hideFloatingCartOnMobile>
+    <EcommerceTemplate hideFloatingCartOnMobile sections={sections}>
       <div className="max-w-[1400px] mx-auto" style={accentStyle}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 lg:gap-12">
           {/* ========== GALLERY (lg:col-span-7, sticky on desktop) ========== */}
