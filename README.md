@@ -127,7 +127,7 @@ Los anuncios mandan directo a la página de un producto. Por eso, en toda págin
 
 - **Menú:** son las secciones de esa misma página y cada opción baja a la suya. Se arma solo desde `src/data/landings.ts` con `getLandingNav`; una sección que el producto no tiene no aparece (por ejemplo, no hay "Opiniones" sin opiniones reales). Nada de "Productos" ni "Colecciones".
 - **Logo:** arriba y en el pie, sube al inicio de la página. No manda a la portada.
-- **Legales, rastreo y pedidos:** siguen accesibles y abren en otra pestaña.
+- **Legales, rastreo y pedidos:** siguen accesibles y abren en otra pestaña, también desde el carrito.
 - **Carrito y pago:** el logo y "Seguir comprando" regresan al producto (`useReturnPath`).
 - **Celular:** las mismas secciones van en un botón de menú, no en una fila, para no bajar el precio de la primera pantalla.
 

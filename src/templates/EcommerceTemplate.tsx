@@ -31,7 +31,7 @@ import { scrollToSection, scrollToTop } from '@/components/landing/pdpNavigation
  * la página. Toda PDP pasa `sections` (getLandingNav en src/data/landings.ts) y con eso:
  * - el menú son las secciones de ESA página, sin "Productos" ni "Colecciones";
  * - el logo de arriba y el del pie suben al inicio, no mandan a la portada;
- * - legales, rastreo y pedidos abren en otra pestaña.
+ * - legales, rastreo y pedidos abren en otra pestaña (también en el carrito).
  * El carrito y el pago regresan al producto con `useReturnPath`.
  */
 
@@ -70,7 +70,9 @@ export const EcommerceTemplate = ({
 
   const isProductPage = sections !== undefined
   const logoProps = isProductPage ? { onStay: scrollToTop } : { to: returnTo }
-  const newTab = isProductPage ? { target: '_blank', rel: 'noopener' } : {}
+  // Página de producto y carrito: legales, rastreo y pedidos no se llevan al visitante.
+  const keepVisitor = isProductPage || returnTo !== undefined
+  const newTab = keepVisitor ? { target: '_blank', rel: 'noopener' } : {}
 
   const header = (
     <div className={`py-3 border-b border-border/60 bg-background/90 backdrop-blur ${headerClassName ?? ''}`}>
@@ -121,7 +123,7 @@ export const EcommerceTemplate = ({
 
           {/* Profile & Cart */}
           <div className="flex items-center space-x-2">
-            <ProfileMenu newTab={isProductPage} />
+            <ProfileMenu newTab={keepVisitor} />
             
             {showCart && (
               <Button
