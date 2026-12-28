@@ -29,5 +29,14 @@ export const TRUST_BADGES: { icon: "truck" | "lock" | "shield" | "chat" | "rotat
   { icon: "chat", label: "Atención personalizada" },
 ]
 
-/** Formas de pago que se muestran bajo el botón de compra. Deben estar activas en Lovivo. */
-export const PAYMENT_METHODS = ["Visa", "Mastercard", "PayPal", "OXXO", "SPEI"]
+/**
+ * Formas de pago que se muestran bajo el botón de compra. Deben estar activas en Lovivo.
+ * Sin `logo` sale el nombre en texto. Logos en public/img/pagos (de payment-icons, MPL-2.0).
+ */
+export const PAYMENT_METHODS: { name: string; logo?: string }[] = [
+  { name: "Visa", logo: "/img/pagos/visa.svg" },
+  { name: "Mastercard", logo: "/img/pagos/mastercard.svg" },
+  { name: "PayPal", logo: "/img/pagos/paypal.svg" },
+  { name: "OXXO" },
+  { name: "SPEI" },
+]

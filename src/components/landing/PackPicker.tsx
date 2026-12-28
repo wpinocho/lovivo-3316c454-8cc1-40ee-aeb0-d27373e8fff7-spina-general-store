@@ -20,13 +20,20 @@ interface PackPickerProps {
   formatMoney: (amount: number) => string
 }
 
-export const PackPicker = ({ packs, variants, selected, onSelect, formatMoney }: PackPickerProps) => (
+export const PackPicker = ({ packs, variants, selected, onSelect, formatMoney }: PackPickerProps) => {
+  // Ahorro real: contra comprar las mismas piezas sueltas a su precio de hoy
+  const single = Object.entries(packs.items).find(([, item]) => item.units === 1)?.[0]
+  const unitPrice = variants?.find((v) => v.options?.[packs.option] === single)?.price
+
+  return (
   <fieldset className="space-y-3">
     <legend className="text-sm font-medium uppercase tracking-wider mb-3">{packs.title}</legend>
     {Object.entries(packs.items).map(([value, item]) => {
       const variant = variants?.find((v) => v.options?.[packs.option] === value)
       if (!variant) return null
       const isSelected = selected === value
+      const separate = unitPrice ? unitPrice * item.units : 0
+      const saving = separate - variant.price
       return (
         <label
           key={value}
@@ -51,12 +58,22 @@ export const PackPicker = ({ packs, variants, selected, onSelect, formatMoney }:
           {item.image && (
             <img src={item.image} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-muted object-cover" />
           )}
-          <span className="min-w-0 flex-1">
-            <span className="block font-montserrat font-bold">{value}</span>
+          <span className="min-w-0 flex-1 space-y-0.5">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-montserrat font-bold">{value}</span>
+              {saving > 0 && (
+                <span className="rounded-md bg-accent/10 px-1.5 py-0.5 text-xs font-bold text-accent">
+                  Ahorras {formatMoney(saving)}
+                </span>
+              )}
+            </span>
             {item.note && <span className="block text-xs text-muted-foreground">{item.note}</span>}
           </span>
-          <span className="text-right shrink-0">
-            <span className="block font-semibold">{formatMoney(variant.price)}</span>
+          <span className="shrink-0 text-right leading-tight">
+            <span className="block text-lg font-bold">{formatMoney(variant.price)}</span>
+            {saving > 0 && (
+              <span className="block text-xs text-muted-foreground line-through">{formatMoney(separate)}</span>
+            )}
             {item.units > 1 && (
               <span className="block text-xs text-muted-foreground">
                 {formatMoney(Math.round(variant.price / item.units))} por {packs.unit}
@@ -66,5 +83,11 @@ export const PackPicker = ({ packs, variants, selected, onSelect, formatMoney }:
         </label>
       )
     })}
+    {unitPrice && (
+      <p className="text-xs text-muted-foreground">
+        El ahorro es contra comprar los {packs.unit}s por separado.
+      </p>
+    )}
   </fieldset>
-)
+  )
+}

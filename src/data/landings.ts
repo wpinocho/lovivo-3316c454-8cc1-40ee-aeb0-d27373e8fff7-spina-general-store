@@ -42,10 +42,20 @@ export interface ProductLanding {
   bullets?: string[]
   /** Tiempo real de entrega de este producto. */
   shipping?: string
+  /** Los mismos días hábiles de `shipping`, para mostrar la fecha estimada bajo el botón. */
+  delivery?: { min: number; max: number }
+  /**
+   * Fotos de la galería, cuadradas y con un solo mensaje cada una. La primera
+   * abre la página; después va la foto del paquete elegido y luego el resto.
+   * Sin esto, la galería usa las fotos del producto en Lovivo.
+   */
+  gallery?: { src: string; alt: string }[]
   /** Color de acento de esta PDP, HSL sin envoltura: "214 32% 49%". */
   accent?: string
   /** Problema → solución, con imagen opcional (URL). */
   problem?: { title: string; text: string; image?: string; imageAlt?: string }
+  /** Por qué funciona, con dibujo o foto. */
+  how?: { title: string; text: string; image?: string; imageAlt?: string; points?: string[] }
   /** Beneficios en tarjetas. */
   benefits?: { title?: string; items: { icon: LandingIcon; title: string; text: string }[] }
   /** Cómo se usa, en pasos. */
@@ -63,7 +73,7 @@ export interface ProductLanding {
    * `terms` lleva las condiciones completas: plazo, si aplica usado, cómo se
    * pide y quién paga el regreso.
    */
-  guarantee?: { title: string; text: string; terms?: string[] }
+  guarantee?: { title: string; text: string; terms?: string[]; image?: string; imageAlt?: string }
   /**
    * Tarjetas de paquete en lugar de los botones de variante.
    * `option` es el nombre de la opción en Lovivo; `items` usa el mismo texto
@@ -81,6 +91,8 @@ export interface ProductLanding {
   /** Zonas o situaciones donde se usa, con imagen. */
   zones?: { title: string; text?: string; image?: string; imageAlt?: string; items: { title: string; text: string }[] }
   faq?: { q: string; a: string }[]
+  /** Cierre de la página, con foto de fondo. */
+  closing?: { title: string; image?: string }
 }
 
 /** Fotos de la cinta: public/img/cinta-silicon */
@@ -92,14 +104,24 @@ export const LANDINGS: Record<string, ProductLanding> = {
     eyebrow: "Cuidado de noche",
     subtitle: "Pégala en el entrecejo o la frente, duerme y despierta con la piel más lisa a la vista.",
     accent: "16 42% 46%",
+    gallery: [
+      { src: `${CINTA}/g-promesa.webp`, alt: "Despierta con la piel más lisa a la vista. Mujer con una tira de cinta en la frente" },
+      { src: `${CINTA}/g-como-funciona.webp`, alt: "No es una crema, sostiene tu piel. Dibujo de la piel sin cinta y con cinta" },
+      { src: `${CINTA}/g-zonas.webp`, alt: "Una cinta para varias zonas: frente, entrecejo, sonrisa y cuello" },
+      { src: `${CINTA}/g-pasos.webp`, alt: "Listo en 2 minutos: limpia y seca, corta a tu medida, pega y duerme" },
+      { src: `${CINTA}/g-rinde.webp`, alt: "Un rollo rinde 3 metros, unas 30 tiras de 10 cm" },
+      { src: `${CINTA}/textura.webp`, alt: "Cinta de silicón separándose de su película protectora" },
+      { src: `${CINTA}/g-garantia.webp`, alt: "30 noches para probarla o te devolvemos tu dinero" },
+    ],
     bullets: [
-      "Mantiene la piel quieta mientras duermes",
+      "Sostiene la piel mientras duermes",
       "La cortas a tu medida",
-      "Cada tira se reutiliza hasta 7 noches",
-      "3 metros por rollo: hasta 30 tiras de 10 cm",
+      "Cada tira se usa hasta 7 noches",
+      "Unas 30 tiras por rollo",
     ],
     shipping:
       "Envío gratis a todo México. Llega de 2 a 5 días hábiles. Si pagas en OXXO o por SPEI, tu pedido sale cuando se confirma el pago.",
+    delivery: { min: 2, max: 5 },
     packs: {
       title: "Elige tu paquete",
       option: "Paquete",
@@ -107,15 +129,22 @@ export const LANDINGS: Record<string, ProductLanding> = {
       unit: "rollo",
       items: {
         "1 rollo": { units: 1, note: "Para probarla", image: `${CINTA}/rollo.webp` },
-        "2 rollos": { units: 2, note: "Uno para ti y otro de repuesto", badge: "Recomendado", image: `${CINTA}/rollos-2.webp` },
+        "2 rollos": { units: 2, note: "Uno en uso y otro de repuesto", badge: "Recomendado", image: `${CINTA}/rollos-2.webp` },
         "3 rollos": { units: 3, note: "El menor precio por rollo", image: `${CINTA}/rollos-3.webp` },
       },
     },
     problem: {
       title: "Dormiste ocho horas y te preguntan si estás enojada",
-      text: "La línea del entrecejo se queda marcada aunque hayas descansado. Una crema humecta, pero no sostiene la piel. Esta cinta la mantiene lisa toda la noche.",
+      text: "La línea del entrecejo se queda marcada aunque hayas descansado. No es cansancio: es el gesto que repites todo el día y también dormida.",
       image: `${CINTA}/espejo.webp`,
       imageAlt: "Mujer viéndose al espejo en la mañana",
+    },
+    how: {
+      title: "La crema humecta. La cinta sostiene.",
+      text: "Cuando frunces, la piel se dobla siempre en el mismo lugar. El silicón se pega a la piel y no la deja doblarse mientras duermes.",
+      image: `${CINTA}/como-funciona.webp`,
+      imageAlt: "Dibujo: sin cinta el gesto dobla la piel, con cinta se mantiene plana",
+      points: ["Sin agujas", "Sin cremas", "Sin citas"],
     },
     zones: {
       title: "Dónde se pone",
@@ -159,6 +188,8 @@ export const LANDINGS: Record<string, ProductLanding> = {
     },
     guarantee: {
       title: "30 noches para probarla",
+      image: `${CINTA}/mujer-rollo.webp`,
+      imageAlt: "Mujer mostrando el rollo de cinta de silicón",
       text: "Si no te gusta, te devolvemos tu dinero, aunque ya la hayas usado.",
       terms: [
         "Las 30 noches cuentan desde el día en que recibes tu pedido.",
@@ -176,7 +207,10 @@ export const LANDINGS: Record<string, ProductLanding> = {
       { q: "¿Sirve para piel sensible?", a: "Prueba antes un pedacito en el brazo. No la uses sobre heridas o piel irritada." },
       { q: "¿Puedo pagar en efectivo?", a: "Sí, en OXXO. También puedes pagar con SPEI, tarjeta o PayPal." },
       { q: "¿Cuánto tarda en llegar?", a: "De 2 a 5 días hábiles, y te mandamos tu número de guía." },
+      { q: "¿Se nota si la uso de día?", a: "Sí, es del color de la piel pero se ve. Está pensada para la noche." },
+      { q: "¿Duele al quitarla?", a: "Despégala despacio desde una orilla. Si te irrita, deja de usarla y descansa la piel unos días." },
     ],
+    closing: { title: "Que tu piel también descanse", image: `${CINTA}/dormida.webp` },
   },
 }
 

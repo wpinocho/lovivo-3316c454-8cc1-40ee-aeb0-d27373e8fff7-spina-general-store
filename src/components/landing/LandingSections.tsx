@@ -60,6 +60,9 @@ interface LandingSectionsProps {
   canBuy?: boolean
 }
 
+/** Lleva la sección de orilla a orilla de la pantalla. */
+const BLEED = "-mx-4 sm:-mx-6 lg:-mx-8"
+
 const SectionTitle = ({ children }: { children: React.ReactNode }) => (
   <h2 className="font-montserrat text-2xl md:text-4xl font-bold tracking-tight text-center text-balance">
     {children}
@@ -91,34 +94,60 @@ export const LandingSections = ({
   canBuy = true,
 }: LandingSectionsProps) => {
   return (
-    <div className="mt-16 md:mt-24 space-y-0">
-      {/* Problema → solución */}
+    <div className="mt-10 md:mt-20 space-y-0">
+      {/* Problema, con la foto a todo lo ancho */}
       {landing.problem && (
-        <section className="py-14 md:py-20 border-t border-border/60">
-          <div className={landing.problem.image ? "grid md:grid-cols-2 gap-10 items-center" : "max-w-2xl mx-auto text-center"}>
-            {landing.problem.image && (
+        <section className={`${BLEED} relative overflow-hidden bg-primary text-primary-foreground`}>
+          {landing.problem.image && (
+            <>
               <img
                 src={landing.problem.image}
                 alt={landing.problem.imageAlt ?? ""}
                 loading="lazy"
-                className="w-full aspect-square object-cover rounded-2xl bg-muted"
+                className="aspect-square w-full object-cover md:absolute md:inset-y-0 md:right-0 md:h-full md:w-1/2"
               />
-            )}
-            <div className="space-y-4">
-              <h2 className="font-montserrat text-2xl md:text-4xl font-bold tracking-tight text-balance">
-                {landing.problem.title}
-              </h2>
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                {landing.problem.text}
-              </p>
+              <div className="absolute inset-0 bg-gradient-to-t from-primary from-25% via-primary/60 via-50% to-transparent to-75% md:hidden" />
+            </>
+          )}
+          <div className={landing.problem.image ? "relative -mt-32 px-5 pb-10 md:mt-0 md:w-1/2 md:px-12 md:py-28" : "mx-auto max-w-2xl px-5 py-12 text-center"}>
+            <h2 className="font-montserrat text-2xl md:text-4xl font-bold tracking-tight text-balance">
+              {landing.problem.title}
+            </h2>
+            <p className="mt-3 text-base md:text-lg text-primary-foreground/80 leading-relaxed">
+              {landing.problem.text}
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* Cómo funciona */}
+      {landing.how && (
+        <section className={`${BLEED} px-4 sm:px-6 lg:px-8 py-10 md:py-16 bg-secondary/70`}>
+          <div className="mx-auto max-w-5xl grid items-center gap-6 md:grid-cols-2 md:gap-12">
+            <div className="space-y-3 md:order-2">
+              <h2 className="font-montserrat text-2xl md:text-4xl font-bold tracking-tight text-balance">{landing.how.title}</h2>
+              <p className="text-base md:text-lg text-muted-foreground leading-relaxed">{landing.how.text}</p>
+              {landing.how.points && (
+                <ul className="flex flex-wrap gap-2 pt-1">
+                  {landing.how.points.map((point) => (
+                    <li key={point} className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-semibold md:text-sm">
+                      <Check className="h-3.5 w-3.5 text-accent" strokeWidth={3} />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
+            {landing.how.image && (
+              <img src={landing.how.image} alt={landing.how.imageAlt ?? ""} loading="lazy" className="w-full rounded-2xl" />
+            )}
           </div>
         </section>
       )}
 
       {/* Zonas de uso */}
       {landing.zones && landing.zones.items.length > 0 && (
-        <section className="pb-14 md:pb-20">
+        <section className="py-10 md:py-16">
           <div className={landing.zones.image ? "grid md:grid-cols-2 gap-8 md:gap-10 items-center" : "max-w-2xl mx-auto"}>
             {landing.zones.image && (
               <img
@@ -150,8 +179,8 @@ export const LandingSections = ({
 
       {/* Beneficios */}
       {landing.benefits && landing.benefits.items.length > 0 && (
-        <section className="py-14 md:py-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 bg-secondary/70">
-          <div className="max-w-6xl mx-auto space-y-10">
+        <section className="py-10 md:py-16 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 bg-secondary/70">
+          <div className="max-w-6xl mx-auto space-y-6 md:space-y-10">
             {landing.benefits.title && <SectionTitle>{landing.benefits.title}</SectionTitle>}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
               {landing.benefits.items.map((item, i) => {
@@ -173,8 +202,8 @@ export const LandingSections = ({
 
       {/* Pasos */}
       {landing.steps && landing.steps.items.length > 0 && (
-        <section className="py-14 md:py-20">
-          <div className="max-w-5xl mx-auto space-y-10">
+        <section className="py-10 md:py-16">
+          <div className="max-w-5xl mx-auto space-y-6 md:space-y-10">
             {landing.steps.title && <SectionTitle>{landing.steps.title}</SectionTitle>}
             <ol className="grid gap-6 md:grid-cols-3">
               {landing.steps.items.map((step, i) => (
@@ -205,7 +234,7 @@ export const LandingSections = ({
 
       {/* Comparación */}
       {landing.comparison && landing.comparison.rows.length > 0 && (
-        <section className="py-14 md:py-20 border-t border-border/60">
+        <section className="py-10 md:py-16 border-t border-border/60">
           <div className="max-w-2xl mx-auto space-y-8">
             {landing.comparison.title && <SectionTitle>{landing.comparison.title}</SectionTitle>}
             <div className="rounded-2xl border border-border overflow-hidden bg-card">
@@ -229,15 +258,18 @@ export const LandingSections = ({
       {/* Garantía */}
       {landing.guarantee && (
         <section className="py-10 md:py-14">
-          <div className="max-w-3xl mx-auto rounded-2xl bg-primary text-primary-foreground p-6 md:p-10 flex flex-col md:flex-row items-center gap-5 text-center md:text-left">
-            <ShieldCheck className="h-12 w-12 shrink-0 text-accent" />
-            <div className="space-y-2">
-              <h3 className="font-montserrat text-xl md:text-2xl font-bold">{landing.guarantee.title}</h3>
+          <div className={`max-w-4xl mx-auto overflow-hidden rounded-2xl bg-primary text-primary-foreground ${landing.guarantee.image ? "md:grid md:grid-cols-2" : ""}`}>
+            {landing.guarantee.image && (
+              <img src={landing.guarantee.image} alt={landing.guarantee.imageAlt ?? ""} loading="lazy" className="aspect-[4/3] w-full object-cover object-[50%_35%] md:aspect-auto md:h-full" />
+            )}
+            <div className="space-y-2 p-6 md:self-center md:p-10">
+              <ShieldCheck className="h-9 w-9 text-accent" />
+              <h2 className="font-montserrat text-2xl md:text-3xl font-bold">{landing.guarantee.title}</h2>
               <p className="text-primary-foreground/75 leading-relaxed">{landing.guarantee.text}</p>
             </div>
           </div>
           {landing.guarantee.terms && landing.guarantee.terms.length > 0 && (
-            <details className="max-w-3xl mx-auto mt-4 text-sm text-muted-foreground">
+            <details className="max-w-4xl mx-auto mt-4 text-sm text-muted-foreground">
               <summary className="cursor-pointer font-medium text-foreground underline underline-offset-4">
                 Cómo funciona la garantía
               </summary>
@@ -253,7 +285,7 @@ export const LandingSections = ({
 
       {/* FAQ */}
       {landing.faq && landing.faq.length > 0 && (
-        <section className="py-14 md:py-20 border-t border-border/60">
+        <section className="py-10 md:py-16 border-t border-border/60">
           <div className="max-w-2xl mx-auto space-y-8">
             <SectionTitle>Preguntas frecuentes</SectionTitle>
             <Accordion type="single" collapsible className="w-full">
@@ -268,15 +300,23 @@ export const LandingSections = ({
         </section>
       )}
 
-      {/* CTA final */}
+      {/* Cierre */}
       {onBuy && canBuy && (
-        <section className="py-14 md:py-20 border-t border-border/60">
-          <div className="max-w-xl mx-auto text-center space-y-5">
-            {image && (
-              <img src={image} alt={productTitle} loading="lazy" className="mx-auto h-40 w-40 md:h-48 md:w-48 object-contain rounded-2xl bg-muted/40" />
+        <section className={`${BLEED} relative overflow-hidden bg-primary text-primary-foreground`}>
+          {landing.closing?.image && (
+            <>
+              <img src={landing.closing.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/70 to-primary/20" />
+            </>
+          )}
+          <div className={`relative mx-auto max-w-xl px-5 pb-12 text-center space-y-4 ${landing.closing?.image ? "pt-64 md:pt-72" : "pt-12"}`}>
+            {!landing.closing?.image && image && (
+              <img src={image} alt={productTitle} loading="lazy" className="mx-auto h-40 w-40 object-contain rounded-2xl" />
             )}
-            <h2 className="font-montserrat text-2xl md:text-3xl font-bold tracking-tight text-balance">{productTitle}</h2>
-            {priceLabel && <p className="text-2xl font-semibold">{priceLabel}</p>}
+            <h2 className="font-montserrat text-2xl md:text-4xl font-bold tracking-tight text-balance">
+              {landing.closing?.title ?? productTitle}
+            </h2>
+            {priceLabel && <p className="text-lg text-primary-foreground/85">{priceLabel}</p>}
             <Button onClick={onBuy} size="lg" className="w-full md:w-auto md:px-16 h-14 text-base font-semibold rounded-xl bg-accent text-accent-foreground hover:bg-accent/90">
               Comprar ahora
             </Button>

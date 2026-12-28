@@ -21,13 +21,6 @@ import {
 import { Link } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-} from "@/components/ui/carousel"
-import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -43,9 +36,12 @@ import { SEO } from "@/components/SEO"
 import { useSettings } from "@/contexts/SettingsContext"
 import { productJsonLd, breadcrumbJsonLd, plainText } from "@/lib/seo/jsonld"
 import { getLanding } from "@/data/landings"
-import { PAYMENT_METHODS, STORE_INFO, TRUST_BADGES } from "@/data/storeInfo"
+import { STORE_INFO, TRUST_BADGES } from "@/data/storeInfo"
 import { LandingSections } from "@/components/landing/LandingSections"
 import { PackPicker } from "@/components/landing/PackPicker"
+import { ProductGallery } from "@/components/landing/ProductGallery"
+import { DeliveryEstimate } from "@/components/landing/DeliveryEstimate"
+import { PaymentMethods } from "@/components/landing/PaymentMethods"
 
 const TRUST_ICONS = {
   truck: Truck,
@@ -86,22 +82,16 @@ interface ProductPageUIProps {
 }
 
 export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null)
+  const [galleryFocus, setGalleryFocus] = useState<{ index: number; key: number } | null>(null)
   const [expressAvailable, setExpressAvailable] = useState(false)
-  const [isZoomed, setIsZoomed] = useState(false)
   const { ref: ctaRef, inView: ctaInView } = useInView({ threshold: 0 })
   // Hooks siempre antes de cualquier early return (Rules of Hooks)
   const { storeName, currencyCode } = useSettings()
 
   const displayImage =
-    selectedImage ||
     logic.displayImages?.[0] ||
     logic.currentImage ||
     "/placeholder.svg"
-
-  useEffect(() => {
-    setSelectedImage(null)
-  }, [logic.matchingVariant])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -128,7 +118,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
     return (
       <EcommerceTemplate>
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-          <Skeleton className="aspect-[4/5] rounded-lg lg:col-span-7" />
+          <Skeleton className="aspect-square rounded-lg lg:col-span-7" />
           <div className="space-y-4 lg:col-span-5">
             <Skeleton className="h-3 w-32" />
             <Skeleton className="h-12 w-3/4" />
@@ -178,6 +168,12 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
   const landing = getLanding(product.slug)
   // Con tarjetas de paquete, esa opción ya no se repite como botones
   const variantOptions = (product.options ?? []).filter((o: any) => o.name !== packOption)
+  // Galería: foto que abre, foto del paquete elegido y el resto de los mensajes
+  const productImages: string[] = logic.displayImages?.length ? logic.displayImages : [displayImage]
+  const packImage = (currentPack && packs?.items[currentPack]?.image) || productImages[0]
+  const gallery = landing?.gallery
+    ? [landing.gallery[0], { src: packImage, alt: `${product.title}${currentPack ? `, ${currentPack}` : ""}` }, ...landing.gallery.slice(1)]
+    : productImages.map((src, i) => ({ src, alt: `${product.title} ${i + 1}` }))
   const accentStyle = landing?.accent
     ? ({ "--accent": landing.accent } as React.CSSProperties)
     : undefined
@@ -209,115 +205,19 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
       />
     <EcommerceTemplate hideFloatingCartOnMobile>
       <div className="max-w-[1400px] mx-auto" style={accentStyle}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 lg:gap-12">
           {/* ========== GALLERY (lg:col-span-7, sticky on desktop) ========== */}
-          <div className="lg:col-span-7 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)]">
-            {/* Desktop: main image + horizontal thumbnails below */}
-            <div className="hidden md:block">
-              {/* Main image */}
-              <div
-                className="relative w-full aspect-[4/5] lg:max-h-[75vh] rounded-lg overflow-hidden bg-muted/30 cursor-zoom-in group"
-                onMouseEnter={() => setIsZoomed(true)}
-                onMouseLeave={() => setIsZoomed(false)}
-              >
-                <img
-                  src={displayImage}
-                  alt={logic.product.title}
-                  className={cn(
-                    "w-full h-full object-contain transition-transform duration-500 ease-out",
-                    isZoomed ? "scale-110" : "scale-100"
-                  )}
-                />
-                {discountPct > 0 && (
-                  <Badge className="absolute top-4 left-4 bg-foreground text-background hover:bg-foreground/90">
-                    -{discountPct}%
-                  </Badge>
-                )}
-              </div>
-
-              {/* Horizontal thumbnails below main image */}
-              {logic.displayImages && logic.displayImages.length > 1 && (
-                <div className="flex gap-3 mt-4">
-                  {logic.displayImages.map((img: string, index: number) => {
-                    const isActive =
-                      selectedImage === img ||
-                      (!selectedImage &&
-                        logic.currentImage === img) ||
-                      (!selectedImage &&
-                        !logic.currentImage &&
-                        index === 0)
-                    return (
-                      <button
-                        key={index}
-                        onClick={() => setSelectedImage(img)}
-                        className={cn(
-                          "shrink-0 w-20 h-20 rounded-md overflow-hidden border-2 transition-all bg-muted/30",
-                          isActive
-                            ? "border-foreground"
-                            : "border-transparent hover:border-muted-foreground/40"
-                        )}
-                        aria-label={`Ver imagen ${index + 1}`}
-                      >
-                        <img
-                          src={img}
-                          alt={`${logic.product.title} miniatura ${index + 1}`}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-contain"
-                        />
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Mobile: carousel */}
-            {logic.displayImages && logic.displayImages.length > 1 ? (
-              <div className="md:hidden">
-                <Carousel className="w-full">
-                  <CarouselContent>
-                    {logic.displayImages.map((img: string, index: number) => (
-                      <CarouselItem key={index}>
-                        <div className="relative aspect-[4/5] rounded-lg overflow-hidden bg-muted/30">
-                          <img
-                            src={img}
-                            alt={`${logic.product.title} ${index + 1}`}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-contain"
-                          />
-                          {discountPct > 0 && index === 0 && (
-                            <Badge className="absolute top-3 left-3 bg-foreground text-background">
-                              -{discountPct}%
-                            </Badge>
-                          )}
-                        </div>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                  <CarouselPrevious className="left-2" />
-                  <CarouselNext className="right-2" />
-                </Carousel>
-              </div>
-            ) : (
-              <div className="md:hidden relative aspect-[4/5] rounded-lg overflow-hidden bg-muted/30">
-                <img
-                  src={displayImage}
-                  alt={logic.product.title}
-                  className="w-full h-full object-contain"
-                />
-                {discountPct > 0 && (
-                  <Badge className="absolute top-3 left-3 bg-foreground text-background">
-                    -{discountPct}%
-                  </Badge>
-                )}
-              </div>
-            )}
+          <div className="lg:col-span-7 min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <ProductGallery
+              images={gallery}
+              fit={landing?.gallery ? "cover" : "contain"}
+              badge={discountPct > 0 ? `-${discountPct}%` : undefined}
+              focus={galleryFocus}
+            />
           </div>
 
           {/* ========== INFO COLUMN (lg:col-span-5, scrolls while gallery sticks) ========== */}
-          <div className="lg:col-span-5 space-y-8">
+          <div className="lg:col-span-5 space-y-6 lg:space-y-7">
             {/* Title block */}
             <div className="space-y-3">
               {(landing?.eyebrow || vendor) && (
@@ -325,17 +225,11 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                   {landing?.eyebrow || vendor}
                 </p>
               )}
-              <h1 className="font-montserrat text-3xl md:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-[1.1] text-balance">
+              <h1 className="font-montserrat text-2xl md:text-4xl lg:text-[2.5rem] font-bold tracking-tight leading-[1.1] text-balance">
                 {logic.product.title}
               </h1>
-              {landing?.subtitle && (
-                <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                  {landing.subtitle}
-                </p>
-              )}
-
               {/* Price block */}
-              <div className="flex items-baseline gap-3 pt-2">
+              <div className="flex items-baseline gap-2.5">
                 {logic.isPriceResolving ? (
                   <span className="inline-block h-9 w-32 rounded bg-muted animate-pulse" aria-hidden="true" />
                 ) : (
@@ -343,6 +237,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                     {logic.formatMoney(logic.currentPrice)}
                   </span>
                 )}
+                {currentPack && <span className="text-sm text-muted-foreground">por {currentPack}, envío gratis</span>}
                 {logic.currentCompareAt &&
                   logic.currentCompareAt > logic.currentPrice && (
                     <>
@@ -358,6 +253,12 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                   )}
               </div>
 
+              {landing?.subtitle && (
+                <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
+                  {landing.subtitle}
+                </p>
+              )}
+
               {/* Promo badges */}
               {logic.product?.id && (
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -366,30 +267,15 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 </div>
               )}
               {landing?.bullets && landing.bullets.length > 0 && (
-                <ul className="space-y-2.5 pt-3">
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-secondary/70 p-3.5">
                   {landing.bullets.map((b, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-[15px] leading-snug">
-                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                      </span>
+                    <li key={i} className="flex items-start gap-2 text-[13px] leading-snug md:text-sm">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={3} />
                       <span className="text-foreground/85">{b}</span>
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
-
-            {/* Highlights row */}
-            <div className="grid grid-cols-2 gap-3 py-4 border-y border-border/60">
-              {TRUST_BADGES.map((badge) => {
-                const Icon = TRUST_ICONS[badge.icon]
-                return (
-                  <div key={badge.label} className="flex items-center gap-2.5 text-xs">
-                    <Icon className="h-4 w-4 text-accent shrink-0" />
-                    <span className="text-foreground/80">{badge.label}</span>
-                  </div>
-                )
-              })}
             </div>
 
             {/* Selling Plan Selector */}
@@ -486,7 +372,10 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 packs={packs}
                 variants={logic.product.variants}
                 selected={currentPack}
-                onSelect={(value) => logic.handleOptionSelect(packs.option, value)}
+                onSelect={(value) => {
+                  logic.handleOptionSelect(packs.option, value)
+                  if (landing?.gallery) setGalleryFocus({ index: 1, key: Date.now() })
+                }}
                 formatMoney={logic.formatMoney}
               />
             )}
@@ -647,23 +536,41 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 </Badge>
               )}
 
-              <div className="pt-1 space-y-2 text-center">
-                <p className="text-xs text-muted-foreground">Paga como prefieras</p>
-                <ul className="flex flex-wrap justify-center gap-1.5">
-                  {PAYMENT_METHODS.map((method) => (
-                    <li key={method} className="rounded-md border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground/80">
-                      {method}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {(landing?.delivery || landing?.guarantee) && (
+                <div className="space-y-2 rounded-xl border border-border/70 p-3.5">
+                  {landing.delivery && <DeliveryEstimate {...landing.delivery} />}
+                  {landing.guarantee && (
+                    <p className="flex items-start gap-2.5 text-sm leading-snug">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                      <span>
+                        <span className="font-semibold">{landing.guarantee.title}.</span> {landing.guarantee.text}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <PaymentMethods />
+            </div>
+
+            {/* Highlights row */}
+            <div className="grid grid-cols-2 gap-3 py-4 border-y border-border/60">
+              {TRUST_BADGES.map((badge) => {
+                const Icon = TRUST_ICONS[badge.icon]
+                return (
+                  <div key={badge.label} className="flex items-center gap-2.5 text-xs">
+                    <Icon className="h-4 w-4 text-accent shrink-0" />
+                    <span className="text-foreground/80">{badge.label}</span>
+                  </div>
+                )
+              })}
             </div>
 
             {/* Detail accordions */}
             <Accordion
               type="single"
               collapsible
-              defaultValue="description"
+              defaultValue={landing ? undefined : "description"}
               className="border-t border-border/60"
             >
               {logic.product.description && (
