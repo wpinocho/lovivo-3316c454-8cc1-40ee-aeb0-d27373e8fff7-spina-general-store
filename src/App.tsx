@@ -86,7 +86,7 @@ const App = () => (
                         <Route path="/pago-pendiente/:orderId" element={<PendingPayment />} />
                         <Route path="/orders/track" element={<OrderTrack />} />
                         <Route path="/orders/track/:token" element={<OrderTrack />} />
-                        <Route path="/plantilla-pdp" element={<PdpPreview />} />
+                        <Route path="/vista-previa/:slug" element={<PdpPreview />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </Suspense>

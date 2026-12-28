@@ -14,6 +14,8 @@ import {
   Feather,
   Smile,
   Truck,
+  Scissors,
+  RotateCcw,
   type LucideIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -45,6 +47,8 @@ const ICONS: Record<LandingIcon, LucideIcon> = {
   feather: Feather,
   smile: Smile,
   truck: Truck,
+  scissors: Scissors,
+  rotate: RotateCcw,
 }
 
 interface LandingSectionsProps {
@@ -95,7 +99,7 @@ export const LandingSections = ({
             {landing.problem.image && (
               <img
                 src={landing.problem.image}
-                alt=""
+                alt={landing.problem.imageAlt ?? ""}
                 loading="lazy"
                 className="w-full aspect-square object-cover rounded-2xl bg-muted"
               />
@@ -107,6 +111,38 @@ export const LandingSections = ({
               <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
                 {landing.problem.text}
               </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Zonas de uso */}
+      {landing.zones && landing.zones.items.length > 0 && (
+        <section className="pb-14 md:pb-20">
+          <div className={landing.zones.image ? "grid md:grid-cols-2 gap-8 md:gap-10 items-center" : "max-w-2xl mx-auto"}>
+            {landing.zones.image && (
+              <img
+                src={landing.zones.image}
+                alt={landing.zones.imageAlt ?? ""}
+                loading="lazy"
+                className="w-full aspect-square object-cover rounded-2xl bg-muted md:order-2"
+              />
+            )}
+            <div className="space-y-5">
+              <h2 className="font-montserrat text-2xl md:text-4xl font-bold tracking-tight text-balance">
+                {landing.zones.title}
+              </h2>
+              {landing.zones.text && (
+                <p className="text-base md:text-lg text-muted-foreground leading-relaxed">{landing.zones.text}</p>
+              )}
+              <ul className="divide-y divide-border/60 border-y border-border/60">
+                {landing.zones.items.map((zone, i) => (
+                  <li key={i} className="flex items-baseline justify-between gap-4 py-3.5">
+                    <span className="font-montserrat font-bold text-sm md:text-base">{zone.title}</span>
+                    <span className="text-sm text-muted-foreground text-right">{zone.text}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
@@ -144,7 +180,7 @@ export const LandingSections = ({
               {landing.steps.items.map((step, i) => (
                 <li key={i} className="text-center space-y-3">
                   {step.image ? (
-                    <img src={step.image} alt="" loading="lazy" className="w-full aspect-square object-cover rounded-2xl bg-muted" />
+                    <img src={step.image} alt={step.imageAlt ?? ""} loading="lazy" className="w-full aspect-square object-cover rounded-2xl bg-muted" />
                   ) : null}
                   <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-montserrat font-bold">
                     {i + 1}
@@ -191,6 +227,18 @@ export const LandingSections = ({
               <p className="text-primary-foreground/75 leading-relaxed">{landing.guarantee.text}</p>
             </div>
           </div>
+          {landing.guarantee.terms && landing.guarantee.terms.length > 0 && (
+            <details className="max-w-3xl mx-auto mt-4 text-sm text-muted-foreground">
+              <summary className="cursor-pointer font-medium text-foreground underline underline-offset-4">
+                Cómo funciona la garantía
+              </summary>
+              <ul className="mt-3 list-disc pl-5 space-y-1.5 leading-relaxed">
+                {landing.guarantee.terms.map((term, i) => (
+                  <li key={i}>{term}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )}
 

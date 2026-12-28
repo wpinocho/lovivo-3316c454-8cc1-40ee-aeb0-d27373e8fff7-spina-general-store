@@ -66,6 +66,9 @@ const TermsAndConditions = () => {
           <p className="text-foreground/80 leading-relaxed">
             Si no estás satisfecho con tu compra, puedes solicitar una devolución escribiéndonos a <a className="underline" href={`mailto:${STORE_INFO.contactEmail}`}>{STORE_INFO.contactEmail}</a> dentro de los 30 días posteriores a la entrega. Los productos deben estar en su estado original, sin usar y con su empaque completo. Los reembolsos se procesarán al mismo método de pago utilizado en la compra original.
           </p>
+          <p className="text-foreground/80 leading-relaxed">
+            Algunos productos tienen una garantía propia, publicada en su página. Cuando es así, esa garantía y sus condiciones aplican a ese producto en lugar de lo anterior.
+          </p>
         </section>
 
         <section className="space-y-3">

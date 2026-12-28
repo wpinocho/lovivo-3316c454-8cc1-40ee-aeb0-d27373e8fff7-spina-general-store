@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useInView } from "react-intersection-observer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -43,8 +43,9 @@ import { SEO } from "@/components/SEO"
 import { useSettings } from "@/contexts/SettingsContext"
 import { productJsonLd, breadcrumbJsonLd, plainText } from "@/lib/seo/jsonld"
 import { getLanding } from "@/data/landings"
-import { STORE_INFO, TRUST_BADGES } from "@/data/storeInfo"
+import { PAYMENT_METHODS, STORE_INFO, TRUST_BADGES } from "@/data/storeInfo"
 import { LandingSections } from "@/components/landing/LandingSections"
+import { PackPicker } from "@/components/landing/PackPicker"
 
 const TRUST_ICONS = {
   truck: Truck,
@@ -106,6 +107,23 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
     window.scrollTo(0, 0)
   }, [])
 
+  // Paquete recomendado: espera a que el headless elija el primer valor y
+  // después lo cambia una sola vez, para no pisar lo que elija el cliente.
+  const packs = getLanding(logic.product?.slug)?.packs
+  const packOption = packs?.option
+  const currentPack = packOption ? logic.selected?.[packOption] : undefined
+  const preselectedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!packs || !currentPack || preselectedFor.current === logic.product?.id) return
+    preselectedFor.current = logic.product.id
+    const exists = logic.product.options?.some(
+      (o: any) => o.name === packs.option && o.values.includes(packs.recommended)
+    )
+    if (exists && currentPack !== packs.recommended) {
+      logic.handleOptionSelect(packs.option, packs.recommended)
+    }
+  }, [packs, currentPack, logic])
+
   if (logic.loading) {
     return (
       <EcommerceTemplate>
@@ -158,6 +176,8 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
 
   const product = logic.product
   const landing = getLanding(product.slug)
+  // Con tarjetas de paquete, esa opción ya no se repite como botones
+  const variantOptions = (product.options ?? []).filter((o: any) => o.name !== packOption)
   const accentStyle = landing?.accent
     ? ({ "--accent": landing.accent } as React.CSSProperties)
     : undefined
@@ -460,10 +480,21 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
               </div>
             )}
 
+            {/* Paquetes */}
+            {packs && (
+              <PackPicker
+                packs={packs}
+                variants={logic.product.variants}
+                selected={currentPack}
+                onSelect={(value) => logic.handleOptionSelect(packs.option, value)}
+                formatMoney={logic.formatMoney}
+              />
+            )}
+
             {/* Product Options */}
-            {logic.product.options && logic.product.options.length > 0 && (
+            {variantOptions.length > 0 && (
               <div className="space-y-5">
-                {logic.product.options.map((option: any) => (
+                {variantOptions.map((option: any) => (
                   <div key={option.name} className="space-y-2.5">
                     <div className="flex items-baseline justify-between">
                       <Label className="text-sm font-medium uppercase tracking-wider">
@@ -511,7 +542,8 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
               </div>
             )}
 
-            {/* Quantity stepper */}
+            {/* Quantity stepper (con paquetes no hace falta) */}
+            {!packs && (
             <div className="space-y-2.5">
               <Label className="text-sm font-medium uppercase tracking-wider">
                 Cantidad
@@ -545,6 +577,8 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                 </button>
               </div>
             </div>
+
+            )}
 
             {/* CTAs */}
             <div ref={ctaRef} className="flex flex-col gap-3">
@@ -612,6 +646,17 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                   Agotado
                 </Badge>
               )}
+
+              <div className="pt-1 space-y-2 text-center">
+                <p className="text-xs text-muted-foreground">Paga como prefieras</p>
+                <ul className="flex flex-wrap justify-center gap-1.5">
+                  {PAYMENT_METHODS.map((method) => (
+                    <li key={method} className="rounded-md border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground/80">
+                      {method}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             {/* Detail accordions */}

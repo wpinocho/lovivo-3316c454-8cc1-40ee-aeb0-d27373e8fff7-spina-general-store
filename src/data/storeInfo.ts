@@ -28,3 +28,6 @@ export const TRUST_BADGES: { icon: "truck" | "lock" | "shield" | "chat" | "rotat
   { icon: "shield", label: "Compra protegida" },
   { icon: "chat", label: "Atención personalizada" },
 ]
+
+/** Formas de pago que se muestran bajo el botón de compra. Deben estar activas en Lovivo. */
+export const PAYMENT_METHODS = ["Visa", "Mastercard", "PayPal", "OXXO", "SPEI"]

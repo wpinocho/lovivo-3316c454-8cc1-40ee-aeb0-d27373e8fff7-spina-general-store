@@ -13,6 +13,8 @@
  * - `accent` cambia el color de acento solo en esa PDP (HSL sin "hsl()").
  */
 
+import { STORE_INFO } from "@/data/storeInfo"
+
 export type LandingIcon =
   | "check"
   | "sparkles"
@@ -28,6 +30,8 @@ export type LandingIcon =
   | "feather"
   | "smile"
   | "truck"
+  | "scissors"
+  | "rotate"
 
 export interface ProductLanding {
   /** Texto pequeño arriba del título, ej. "Alivio en casa". */
@@ -41,11 +45,11 @@ export interface ProductLanding {
   /** Color de acento de esta PDP, HSL sin envoltura: "214 32% 49%". */
   accent?: string
   /** Problema → solución, con imagen opcional (URL). */
-  problem?: { title: string; text: string; image?: string }
+  problem?: { title: string; text: string; image?: string; imageAlt?: string }
   /** Beneficios en tarjetas. */
   benefits?: { title?: string; items: { icon: LandingIcon; title: string; text: string }[] }
   /** Cómo se usa, en pasos. */
-  steps?: { title?: string; items: { title: string; text: string; image?: string }[] }
+  steps?: { title?: string; items: { title: string; text: string; image?: string; imageAlt?: string }[] }
   /** Comparación contra la alternativa común. */
   comparison?: {
     title?: string
@@ -53,60 +57,125 @@ export interface ProductLanding {
     theirs: string
     rows: { label: string; ours: boolean | string; theirs: boolean | string }[]
   }
-  /** Bloque de garantía (solo si la garantía es real). */
-  guarantee?: { title: string; text: string }
+  /**
+   * Garantía propia de ESTE producto (solo si es real). Aplica por encima de la
+   * política general de Términos, que cubre únicamente producto sin usar.
+   * `terms` lleva las condiciones completas: plazo, si aplica usado, cómo se
+   * pide y quién paga el regreso.
+   */
+  guarantee?: { title: string; text: string; terms?: string[] }
+  /**
+   * Tarjetas de paquete en lugar de los botones de variante.
+   * `option` es el nombre de la opción en Lovivo; `items` usa el mismo texto
+   * que los valores de esa opción. `units` calcula el precio por pieza.
+   */
+  packs?: {
+    title: string
+    option: string
+    /** Valor que aparece seleccionado al abrir la página. */
+    recommended: string
+    /** Unidad para el precio por pieza, ej. "rollo". */
+    unit: string
+    items: Record<string, { units: number; note?: string; badge?: string; image?: string }>
+  }
+  /** Zonas o situaciones donde se usa, con imagen. */
+  zones?: { title: string; text?: string; image?: string; imageAlt?: string; items: { title: string; text: string }[] }
   faq?: { q: string; a: string }[]
 }
 
+/** Fotos de la cinta: public/img/cinta-silicon */
+const CINTA = "/img/cinta-silicon"
+
 export const LANDINGS: Record<string, ProductLanding> = {
-  /**
-   * Producto de demostración para la ruta /plantilla-pdp.
-   * Se borra cuando exista el primer producto real.
-   */
-  "plantilla-pdp": {
-    eyebrow: "Producto de ejemplo",
-    subtitle: "Aquí va la promesa principal del producto, en una sola línea clara.",
+  /** LAB-001 · Cinta de silicón */
+  "cinta-silicon-lineas-expresion": {
+    eyebrow: "Cuidado de noche",
+    subtitle: "Pégala en el entrecejo o la frente, duerme y despierta con la piel más lisa a la vista.",
+    accent: "16 42% 46%",
     bullets: [
-      "Beneficio principal, concreto y medible",
-      "Segundo beneficio que responde una objeción",
-      "Tercer beneficio sobre facilidad de uso",
+      "Mantiene la piel quieta mientras duermes",
+      "La cortas a tu medida",
+      "Cada tira se reutiliza hasta 7 noches",
+      "3 metros por rollo: hasta 30 tiras de 10 cm",
     ],
-    shipping: "Envío gratis. Entrega estimada de 2 a 5 días hábiles en todo México.",
+    shipping:
+      "Envío gratis a todo México. Llega de 2 a 5 días hábiles. Si pagas en OXXO o por SPEI, tu pedido sale cuando se confirma el pago.",
+    packs: {
+      title: "Elige tu paquete",
+      option: "Paquete",
+      recommended: "2 rollos",
+      unit: "rollo",
+      items: {
+        "1 rollo": { units: 1, note: "Para probarla", image: `${CINTA}/rollo.webp` },
+        "2 rollos": { units: 2, note: "Uno para ti y otro de repuesto", badge: "Recomendado", image: `${CINTA}/rollos-2.webp` },
+        "3 rollos": { units: 3, note: "El menor precio por rollo", image: `${CINTA}/rollos-3.webp` },
+      },
+    },
     problem: {
-      title: "El problema que todos conocen",
-      text: "Un párrafo corto que describe el dolor del cliente con sus propias palabras, y cómo este producto lo resuelve de forma simple.",
+      title: "Dormiste ocho horas y te preguntan si estás enojada",
+      text: "La línea del entrecejo se queda marcada aunque hayas descansado. Una crema humecta, pero no sostiene la piel. Esta cinta la mantiene lisa toda la noche.",
+      image: `${CINTA}/espejo.webp`,
+      imageAlt: "Mujer viéndose al espejo en la mañana",
+    },
+    zones: {
+      title: "Dónde se pone",
+      text: "Corta la tira del tamaño de la zona. Estas medidas te sirven para empezar.",
+      image: `${CINTA}/zonas.webp`,
+      imageAlt: "Mujer con tiras de cinta de silicón en la frente y el entrecejo",
+      items: [
+        { title: "Entrecejo", text: "Una tira de 4 cm" },
+        { title: "Frente", text: "Una tira de 10 cm" },
+        { title: "Contorno de la sonrisa", text: "5 cm por lado, a la mitad de ancho" },
+        { title: "Cuello", text: "A tu medida" },
+      ],
     },
     benefits: {
-      title: "Por qué te va a encantar",
+      title: "Por qué te va a gustar",
       items: [
-        { icon: "zap", title: "Resultado rápido", text: "Qué siente el cliente desde el primer uso." },
-        { icon: "hand", title: "Fácil de usar", text: "Sin instrucciones complicadas ni accesorios extra." },
-        { icon: "feather", title: "Cómodo", text: "Materiales y diseño pensados para el uso diario." },
-        { icon: "shield", title: "Duradero", text: "Hecho para acompañarte mucho tiempo." },
+        { icon: "moon", title: "Trabaja mientras duermes", text: "Te la pones y te olvidas." },
+        { icon: "scissors", title: "A tu medida", text: "La cortas con tijeras para cada zona." },
+        { icon: "rotate", title: "Se reutiliza", text: "No tiras un parche cada noche." },
+        { icon: "clock", title: "Sin agujas", text: "Dos minutos antes de dormir." },
       ],
     },
     steps: {
       title: "Cómo se usa",
       items: [
-        { title: "Prepara", text: "Primer paso, en una frase." },
-        { title: "Usa", text: "Segundo paso, en una frase." },
-        { title: "Disfruta", text: "El resultado que obtienes." },
+        { title: "Limpia", text: "La piel va limpia y seca, sin crema ni aceite.", image: `${CINTA}/paso-limpia.webp`, imageAlt: "Mujer secándose la cara con una toalla" },
+        { title: "Corta y pega", text: "Presiona unos segundos y déjala de 6 a 8 horas.", image: `${CINTA}/paso-corta.webp`, imageAlt: "Manos cortando la cinta con tijeras" },
+        { title: "Despega y guarda", text: "Regrésala a su película para la siguiente noche.", image: `${CINTA}/paso-guarda.webp`, imageAlt: "Tira de cinta sobre su película protectora" },
       ],
     },
     comparison: {
-      title: "Spina vs. la alternativa de siempre",
-      ours: "Este producto",
-      theirs: "Lo de siempre",
+      title: "Cinta o crema de noche",
+      ours: "Cinta",
+      theirs: "Crema",
       rows: [
-        { label: "Se usa en casa", ours: true, theirs: false },
-        { label: "Reutilizable", ours: true, theirs: false },
-        { label: "Costo a largo plazo", ours: "Bajo", theirs: "Alto" },
+        { label: "Sostiene la piel mientras duermes", ours: true, theirs: false },
+        { label: "Se corta a tu medida", ours: true, theirs: false },
+        { label: "Se reutiliza", ours: true, theirs: false },
+        { label: "Humecta con ingredientes activos", ours: false, theirs: true },
+      ],
+    },
+    guarantee: {
+      title: "30 noches para probarla",
+      text: "Si no te gusta, te devolvemos tu dinero, aunque ya la hayas usado.",
+      terms: [
+        "Las 30 noches cuentan desde el día en que recibes tu pedido.",
+        `Escríbenos a ${STORE_INFO.contactEmail} con tu número de pedido dentro de ese plazo.`,
+        "El rollo que ya abriste no lo tienes que regresar.",
+        "Si compraste varios, nos regresas los que sigan cerrados y nosotros pagamos esa guía.",
+        "Te devolvemos el total que pagaste, por el mismo medio de pago. Si pagaste en OXXO o por SPEI, te pedimos una cuenta para transferirte.",
       ],
     },
     faq: [
-      { q: "¿Cuánto tarda en llegar?", a: "Se indica en cada producto. Te compartimos tu número de guía cuando sale tu pedido." },
-      { q: "¿Cómo puedo pagar?", a: "Con tarjeta de crédito o débito y PayPal. El pago es 100% seguro." },
-      { q: "¿Qué pasa si tengo un problema con mi pedido?", a: "Escríbenos y lo resolvemos contigo." },
+      { q: "¿Quita las arrugas?", a: "No las borra. Ayuda a que la piel amanezca más lisa. El efecto es temporal y se mantiene con el uso." },
+      { q: "¿Cuándo se nota?", a: "Puedes notarlo desde la primera mañana. Depende de tu piel y de qué tan marcada esté la línea." },
+      { q: "¿Se despega en la noche?", a: "Pega mejor en piel limpia y seca. Si usas crema, póntela en otra zona." },
+      { q: "¿Cuánto dura un rollo?", a: "Salen hasta 30 tiras de 10 cm, y cada una se usa varias noches." },
+      { q: "¿Sirve para piel sensible?", a: "Prueba antes un pedacito en el brazo. No la uses sobre heridas o piel irritada." },
+      { q: "¿Puedo pagar en efectivo?", a: "Sí, en OXXO. También puedes pagar con SPEI, tarjeta o PayPal." },
+      { q: "¿Cuánto tarda en llegar?", a: "De 2 a 5 días hábiles, y te mandamos tu número de guía." },
     ],
   },
 }
