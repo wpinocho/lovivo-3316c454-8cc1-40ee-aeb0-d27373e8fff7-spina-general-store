@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Helmet } from "react-helmet-async"
-import { useParams } from "react-router-dom"
-import NotFound from "@/pages/NotFound"
+import { Navigate, useParams } from "react-router-dom"
 import { ProductPageUI } from "@/pages/ui/ProductPageUI"
 import { useToast } from "@/hooks/use-toast"
 import { PDP_DRAFTS } from "@/data/pdpDrafts"
@@ -9,7 +8,8 @@ import { PDP_DRAFTS } from "@/data/pdpDrafts"
 /**
  * TEMPORAL - Vista previa de una PDP antes de dar de alta el producto.
  * Ruta: /vista-previa/:slug. Lee src/data/pdpDrafts.ts, no Lovivo, y sus
- * botones no compran. Se quita el borrador cuando el producto ya existe.
+ * botones no compran. Cuando el producto ya existe se borra su borrador y esta
+ * ruta manda a /productos/:slug.
  */
 const PdpPreview = () => {
   const { slug } = useParams<{ slug: string }>()
@@ -19,7 +19,8 @@ const PdpPreview = () => {
     Object.fromEntries((product?.options ?? []).map((o) => [o.name, o.values[0]]))
   )
 
-  if (!product) return <NotFound />
+  // Sin borrador, el producto ya está dado de alta: va a su página real
+  if (!product) return <Navigate to={`/productos/${slug}`} replace />
 
   const variant = product.variants.find((v) =>
     Object.entries(selected).every(([name, value]) => v.options[name] === value)
