@@ -133,6 +133,12 @@ Los anuncios mandan directo a la página de un producto. Por eso, en toda págin
 
 Para cumplirla, la página usa `EcommerceTemplate` con la propiedad `sections`. Una sección nueva se agrega a `LANDING_NAV`, y en `LandingSections` lleva su `id` y `scroll-mt-14` para que el encabezado fijo no tape el título. Las páginas que no son de producto conservan el menú de la tienda.
 
+### Velocidad de las páginas de producto
+
+- `vite.config.ts` (`productPages`) escribe un HTML propio por cada producto de `landings.ts` que tenga `title` y `gallery`: la foto principal y el título se ven antes de que cargue el JavaScript. Si cambian las medidas del encabezado, la galería o el título, hay que cambiar también `firstScreen`.
+- Cada foto de la galería lleva tres tamaños: original (1200 px), `800/` y `mini/` (160 px).
+- `delivery` y `shipping` llevan los días hábiles reales de entrega, contados desde el pago.
+
 ## 🚀 Beneficios
 
 1. **🔒 Seguridad**: La lógica de negocio está protegida

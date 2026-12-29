@@ -7,10 +7,9 @@
     <link rel="apple-touch-icon" href="/favicon.png">
     <meta name="theme-color" content="#1F2328" />
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- DM Sans y Montserrat (OFL) se sirven desde public/fonts, sin esperar a Google Fonts. @font-face en src/index.css -->
+    <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Default sitewide head — per-route <Helmet> overrides title/description/og:* -->
@@ -34,10 +33,14 @@
       </p>
     </noscript>
     <div id="root"></div>
-    <script src="/console-bridge.js"></script>
-    <script src="/network-bridge.js"></script>
-    <script src="/visual-edit-bridge.js"></script>
-    <script src="/routes-bridge.js"></script>
+    <!-- Puentes del editor de Lovivo: solo sirven dentro de su iframe, así que un cliente no los descarga -->
+    <script>
+      if (window.self !== window.top) {
+        ["console-bridge", "network-bridge", "visual-edit-bridge", "routes-bridge"].forEach(function (name) {
+          document.write('<script src="/' + name + '.js"><\/script>')
+        })
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

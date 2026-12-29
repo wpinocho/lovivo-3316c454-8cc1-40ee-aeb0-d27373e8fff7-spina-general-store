@@ -139,7 +139,7 @@ export const LandingSections = ({
               )}
             </div>
             {landing.how.image && (
-              <img src={landing.how.image} alt={landing.how.imageAlt ?? ""} className="w-full rounded-2xl" />
+              <img src={landing.how.image} alt={landing.how.imageAlt ?? ""} width={1120} height={725} loading="lazy" className="w-full rounded-2xl" />
             )}
           </div>
         </section>

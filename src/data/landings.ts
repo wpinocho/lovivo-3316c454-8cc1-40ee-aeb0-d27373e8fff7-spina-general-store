@@ -13,7 +13,8 @@
  * - `accent` cambia el color de acento solo en esa PDP (HSL sin "hsl()").
  */
 
-import { STORE_INFO } from "@/data/storeInfo"
+// Ruta relativa: vite.config.ts también lee este archivo al compilar
+import { STORE_INFO } from "./storeInfo"
 
 export type LandingIcon =
   | "check"
@@ -45,6 +46,15 @@ export const LANDING_NAV: Record<LandingNavKey, { id: string; label: string }> =
   faq: { id: "preguntas", label: "Preguntas" },
 }
 
+export interface LandingPhoto {
+  src: string
+  alt: string
+  /** Versión de 800 px para celular. */
+  small?: string
+  /** Miniatura de 160 px. */
+  thumb?: string
+}
+
 export interface ProductLanding {
   /** Cambia el texto de alguna opción del menú solo en este producto. */
   nav?: Partial<Record<LandingNavKey, string>>
@@ -63,7 +73,9 @@ export interface ProductLanding {
    * abre la página; después va la foto del paquete elegido y luego el resto.
    * Sin esto, la galería usa las fotos del producto en Lovivo.
    */
-  gallery?: { src: string; alt: string }[]
+  gallery?: LandingPhoto[]
+  /** Título del producto, igual que en Lovivo: sale en pantalla antes de que responda la base. */
+  title?: string
   /** Color de acento de esta PDP, HSL sin envoltura: "214 32% 49%". */
   accent?: string
   /** Problema → solución, con imagen opcional (URL). */
@@ -102,7 +114,7 @@ export interface ProductLanding {
     recommended: string
     /** Unidad para el precio por pieza, ej. "rollo". */
     unit: string
-    items: Record<string, { units: number; note?: string; badge?: string; image?: string }>
+    items: Record<string, { units: number; note?: string; badge?: string; image?: string; small?: string; thumb?: string }>
   }
   /** Zonas o situaciones donde se usa, con imagen. */
   zones?: { title: string; text?: string; image?: string; imageAlt?: string; items: { title: string; text: string }[] }
@@ -114,21 +126,33 @@ export interface ProductLanding {
 /** Fotos de la cinta: public/img/cinta-silicon */
 const CINTA = "/img/cinta-silicon"
 
+/** Una foto con sus tres tamaños: original, 800 px (carpeta 800) y miniatura de 160 px (carpeta mini). */
+const cintaFoto = (name: string) => ({
+  src: `${CINTA}/${name}.webp`,
+  small: `${CINTA}/800/${name}.webp`,
+  thumb: `${CINTA}/mini/${name}.webp`,
+})
+const cintaPaquete = (name: string) => {
+  const { src, small, thumb } = cintaFoto(name)
+  return { image: src, small, thumb }
+}
+
 export const LANDINGS: Record<string, ProductLanding> = {
   /** LAB-001 · Cinta de silicón */
   "cinta-silicon-lineas-expresion": {
+    title: "Cinta de silicón para líneas de expresión",
     eyebrow: "Cuidado de noche",
     subtitle: "Pégala en el entrecejo o la frente, duerme y despierta con la piel más lisa a la vista.",
     accent: "16 42% 46%",
     nav: { zones: "Dónde se pone" },
     gallery: [
-      { src: `${CINTA}/g-promesa.webp`, alt: "Despierta con la piel más lisa a la vista. Mujer con una tira de cinta en la frente" },
-      { src: `${CINTA}/g-como-funciona.webp`, alt: "No es una crema, sostiene tu piel. Dibujo de la piel sin cinta y con cinta" },
-      { src: `${CINTA}/g-zonas.webp`, alt: "Una cinta para varias zonas: frente, entrecejo, sonrisa y cuello" },
-      { src: `${CINTA}/g-pasos.webp`, alt: "Listo en 2 minutos: limpia y seca, corta a tu medida, pega y duerme" },
-      { src: `${CINTA}/g-rinde.webp`, alt: "Un rollo rinde 3 metros, unas 30 tiras de 10 cm" },
-      { src: `${CINTA}/textura.webp`, alt: "Cinta de silicón separándose de su película protectora" },
-      { src: `${CINTA}/g-garantia.webp`, alt: "30 noches para probarla o te devolvemos tu dinero" },
+      { ...cintaFoto("g-promesa"), alt: "Despierta con la piel más lisa a la vista. Mujer con una tira de cinta en la frente" },
+      { ...cintaFoto("g-como-funciona"), alt: "No es una crema, sostiene tu piel. Dibujo de la piel sin cinta y con cinta" },
+      { ...cintaFoto("g-zonas"), alt: "Una cinta para varias zonas: frente, entrecejo, sonrisa y cuello" },
+      { ...cintaFoto("g-pasos"), alt: "Listo en 2 minutos: limpia y seca, corta a tu medida, pega y duerme" },
+      { ...cintaFoto("g-rinde"), alt: "Un rollo rinde 3 metros, unas 30 tiras de 10 cm" },
+      { ...cintaFoto("textura"), alt: "Cinta de silicón separándose de su película protectora" },
+      { ...cintaFoto("g-garantia"), alt: "30 noches para probarla o te devolvemos tu dinero" },
     ],
     bullets: [
       "Sostiene la piel mientras duermes",
@@ -137,17 +161,17 @@ export const LANDINGS: Record<string, ProductLanding> = {
       "Unas 30 tiras por rollo",
     ],
     shipping:
-      "Envío gratis a todo México. Llega de 2 a 5 días hábiles. Si pagas en OXXO o por SPEI, tu pedido sale cuando se confirma el pago.",
-    delivery: { min: 2, max: 5 },
+      "Envío gratis a todo México. Llega de 3 a 7 días hábiles. Si pagas en OXXO o por SPEI, tu pedido sale cuando se confirma el pago.",
+    delivery: { min: 3, max: 7 },
     packs: {
       title: "Elige tu paquete",
       option: "Paquete",
       recommended: "2 rollos",
       unit: "rollo",
       items: {
-        "1 rollo": { units: 1, note: "Para probarla", image: `${CINTA}/rollo.webp` },
-        "2 rollos": { units: 2, note: "Uno en uso y otro de repuesto", badge: "Recomendado", image: `${CINTA}/rollos-2.webp` },
-        "3 rollos": { units: 3, note: "El menor precio por rollo", image: `${CINTA}/rollos-3.webp` },
+        "1 rollo": { units: 1, note: "Para probarla", ...cintaPaquete("rollo") },
+        "2 rollos": { units: 2, note: "Uno en uso y otro de repuesto", badge: "Recomendado", ...cintaPaquete("rollos-2") },
+        "3 rollos": { units: 3, note: "El menor precio por rollo", ...cintaPaquete("rollos-3") },
       },
     },
     problem: {
@@ -218,11 +242,11 @@ export const LANDINGS: Record<string, ProductLanding> = {
     faq: [
       { q: "¿Quita las arrugas?", a: "No las borra. Ayuda a que la piel amanezca más lisa. El efecto es temporal y se mantiene con el uso." },
       { q: "¿Cuándo se nota?", a: "Puedes notarlo desde la primera mañana. Depende de tu piel y de qué tan marcada esté la línea." },
-      { q: "¿Se despega en la noche?", a: "Pega mejor en piel limpia y seca. Si usas crema, póntela en otra zona." },
-      { q: "¿Cuánto dura un rollo?", a: "Salen hasta 30 tiras de 10 cm, y cada una se usa varias noches." },
+      { q: "¿Se despega en la noche?", a: "Pega mejor en piel limpia y seca: la crema y el aceite la aflojan. Si usas crema, póntela en otra zona. Cuando la tira ya no pegue bien, corta una nueva." },
+      { q: "¿Cuánto dura un rollo?", a: "Salen unas 30 tiras de 10 cm. Si cada tira te dura 3 noches, un rollo te alcanza para unos 3 meses." },
       { q: "¿Sirve para piel sensible?", a: "Prueba antes un pedacito en el brazo. No la uses sobre heridas o piel irritada." },
       { q: "¿Puedo pagar en efectivo?", a: "Sí, en OXXO. También puedes pagar con SPEI, tarjeta o PayPal." },
-      { q: "¿Cuánto tarda en llegar?", a: "De 2 a 5 días hábiles, y te mandamos tu número de guía." },
+      { q: "¿Cuánto tarda en llegar?", a: "De 3 a 7 días hábiles, y te mandamos tu número de guía." },
       { q: "¿Se nota si la uso de día?", a: "Sí, es del color de la piel pero se ve. Está pensada para la noche." },
       { q: "¿Duele al quitarla?", a: "Despégala despacio desde una orilla. Si te irrita, deja de usarla y descansa la piel unos días." },
     ],

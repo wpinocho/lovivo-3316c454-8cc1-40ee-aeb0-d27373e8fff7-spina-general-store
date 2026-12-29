@@ -55,7 +55,7 @@ export const ProfileMenu = ({ newTab = false }: ProfileMenuProps) => {
           variant="ghost" 
           size="icon"
           onClick={() => setShowAuthDialog(true)}
-          aria-label="Sign in"
+          aria-label="Iniciar sesión"
         >
           <User className="h-5 w-5" />
         </Button>
@@ -71,7 +71,7 @@ export const ProfileMenu = ({ newTab = false }: ProfileMenuProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Profile menu">
+        <Button variant="ghost" size="icon" aria-label="Mi cuenta">
           <User className="h-5 w-5" />
         </Button>
       </DropdownMenuTrigger>

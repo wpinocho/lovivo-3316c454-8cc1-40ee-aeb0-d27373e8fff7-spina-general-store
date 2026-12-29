@@ -9,4 +9,4 @@ Disallow: /mis-pedidos
 Disallow: /mis-suscripciones
 Disallow: /pago-pendiente
 
-Sitemap: /sitemap.xml
+Sitemap: https://spina.mx/sitemap.xml

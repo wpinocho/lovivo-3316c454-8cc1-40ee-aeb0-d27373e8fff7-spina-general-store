@@ -3,7 +3,7 @@
  * Lee STORE_ID de src/lib/config.ts y consulta Supabase para productos, bundles y blogs.
  *
  * BASE_URL se resuelve desde la env var SITE_URL (configurada en cada Vercel store).
- * Si no existe, usa el dominio del template como fallback.
+ * Si no existe, usa spina.mx.
  */
 import { writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -12,7 +12,7 @@ import { createClient } from '@supabase/supabase-js'
 const SITE_URL =
   process.env.SITE_URL ||
   process.env.VITE_SITE_URL ||
-  'https://template-lovivo-template-pruebas.lovable.app'
+  'https://spina.mx'
 
 const BASE_URL = SITE_URL.replace(/\/$/, '')
 
@@ -43,7 +43,6 @@ async function buildEntries(): Promise<SitemapEntry[]> {
 
   const entries: SitemapEntry[] = [
     { path: '/', changefreq: 'weekly', priority: '1.0' },
-    { path: '/blog', changefreq: 'weekly', priority: '0.6' },
     { path: '/terminos-y-condiciones', changefreq: 'yearly', priority: '0.3' },
     { path: '/aviso-de-privacidad', changefreq: 'yearly', priority: '0.3' },
   ]
@@ -92,24 +91,7 @@ async function buildEntries(): Promise<SitemapEntry[]> {
     console.warn('[sitemap] No se pudieron cargar bundles:', (e as Error).message)
   }
 
-  // Posts del blog (template usa array estático, pero dejamos hook para DB futura)
-  try {
-    const blogModule = await import('../src/data/blogPosts.ts')
-    const posts = (blogModule as any).blogPosts as Array<any>
-    if (Array.isArray(posts)) {
-      for (const post of posts) {
-        if (post.status !== 'published' || !post.slug) continue
-        entries.push({
-          path: `/blog/${post.slug}`,
-          lastmod: post.updated_at || post.created_at,
-          changefreq: 'monthly',
-          priority: '0.5',
-        })
-      }
-    }
-  } catch (e) {
-    console.warn('[sitemap] No se pudieron cargar blog posts:', (e as Error).message)
-  }
+  // El blog sigue con el texto de ejemplo del template: se agrega aquí cuando tenga entradas reales.
 
   return entries
 }
@@ -149,7 +131,6 @@ function renderLlmsTxt(entries: SitemapEntry[], storeId: string): string {
     '',
     '## Páginas principales',
     `- [Inicio](${BASE_URL}/)`,
-    `- [Blog](${BASE_URL}/blog)`,
     `- [Términos y Condiciones](${BASE_URL}/terminos-y-condiciones)`,
     `- [Aviso de Privacidad](${BASE_URL}/aviso-de-privacidad)`,
     '',

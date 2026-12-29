@@ -7,6 +7,7 @@ export default {
 		"./components/**/*.{ts,tsx}",
 		"./app/**/*.{ts,tsx}",
 		"./src/**/*.{ts,tsx}",
+		"./vite.config.ts", // primera pantalla en HTML
 	],
 	prefix: "",
 	theme: {

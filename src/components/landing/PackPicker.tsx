@@ -56,7 +56,7 @@ export const PackPicker = ({ packs, variants, selected, onSelect, formatMoney }:
             </span>
           )}
           {item.image && (
-            <img src={item.image} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-muted object-cover" />
+            <img src={item.thumb ?? item.image} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-muted object-cover" />
           )}
           <span className="min-w-0 flex-1 space-y-0.5">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

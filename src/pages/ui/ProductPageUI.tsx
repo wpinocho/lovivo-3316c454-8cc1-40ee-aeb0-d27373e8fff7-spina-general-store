@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useInView } from "react-intersection-observer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -35,7 +35,7 @@ import ProductExpressCheckout from "@/components/ProductExpressCheckout"
 import { SEO } from "@/components/SEO"
 import { useSettings } from "@/contexts/SettingsContext"
 import { productJsonLd, breadcrumbJsonLd, plainText } from "@/lib/seo/jsonld"
-import { getLanding, getLandingNav } from "@/data/landings"
+import { getLanding, getLandingNav, type LandingPhoto } from "@/data/landings"
 import { STORE_INFO, TRUST_BADGES } from "@/data/storeInfo"
 import { LandingSections } from "@/components/landing/LandingSections"
 import { useRememberProduct } from "@/components/landing/pdpNavigation"
@@ -51,6 +51,19 @@ const TRUST_ICONS = {
   chat: MessageCircle,
   rotate: RotateCcw,
 }
+
+/** Beneficios cortos con palomita, junto al precio. */
+const LandingBullets = ({ items }: { items?: string[] }) =>
+  items?.length ? (
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-secondary/70 p-3.5">
+      {items.map((b) => (
+        <li key={b} className="flex items-start gap-2 text-[13px] leading-snug md:text-sm">
+          <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={3} />
+          <span className="text-foreground/85">{b}</span>
+        </li>
+      ))}
+    </ul>
+  ) : null
 
 /**
  * EDITABLE UI COMPONENT - ProductPageUI (Spina, PDP tipo landing)
@@ -99,6 +112,11 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
     logic.currentImage ||
     "/placeholder.svg"
 
+  // Quita la primera pantalla en HTML (vite.config.ts) justo cuando esta ya la reemplaza
+  useLayoutEffect(() => {
+    document.getElementById("primera-pantalla")?.remove()
+  }, [])
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
@@ -119,6 +137,69 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
       logic.handleOptionSelect(packs.option, packs.recommended)
     }
   }, [packs, currentPack, logic])
+
+  // Galería: foto que abre, foto del paquete elegido y el resto de los mensajes.
+  // Sale de landings.ts, así que se pinta sin esperar a que responda la base.
+  const landing = getLanding(slug ?? logic.product?.slug)
+  const pack = landing?.packs?.items[currentPack ?? landing.packs.recommended]
+  const productImages: string[] = logic.displayImages?.length ? logic.displayImages : [displayImage]
+  const productTitle: string = logic.product?.title ?? landing?.title ?? ""
+  const gallery: LandingPhoto[] = landing?.gallery
+    ? [
+        landing.gallery[0],
+        {
+          src: pack?.image || productImages[0],
+          small: pack?.small,
+          thumb: pack?.thumb,
+          alt: `${productTitle}${currentPack ? `, ${currentPack}` : ""}`,
+        },
+        ...landing.gallery.slice(1),
+      ]
+    : productImages.map((src, i) => ({ src, alt: `${productTitle} ${i + 1}` }))
+  const accentStyle = landing?.accent
+    ? ({ "--accent": landing.accent } as React.CSSProperties)
+    : undefined
+
+  // Mientras llega el precio: misma estructura que la página completa, para que
+  // la galería y el título ya estén en su lugar y nada brinque.
+  if (logic.loading && landing?.gallery && landing.title) {
+    return (
+      <>
+        <SEO title={landing.title} description={landing.subtitle} canonicalPath={pathname} ogType="product" storeName={STORE_INFO.brand} />
+        <EcommerceTemplate hideFloatingCartOnMobile sections={sections}>
+          <div className="max-w-[1400px] mx-auto" style={accentStyle}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 lg:gap-12">
+              <div className="lg:col-span-7 min-w-0 lg:sticky lg:top-24 lg:self-start">
+                <ProductGallery images={gallery} fit="cover" focus={galleryFocus} />
+              </div>
+              <div className="lg:col-span-5 space-y-6 lg:space-y-7">
+                <div className="space-y-3">
+                  {landing.eyebrow && (
+                    <p className="text-xs uppercase tracking-[0.2em] text-accent font-semibold">{landing.eyebrow}</p>
+                  )}
+                  <h1 className="font-montserrat text-2xl md:text-4xl lg:text-[2.5rem] font-bold tracking-tight leading-[1.1] text-balance">
+                    {landing.title}
+                  </h1>
+                  <Skeleton className="h-9 w-56" />
+                  {landing.subtitle && (
+                    <p className="text-base md:text-lg text-muted-foreground leading-relaxed">{landing.subtitle}</p>
+                  )}
+                  <LandingBullets items={landing.bullets} />
+                </div>
+                <div className="space-y-3" aria-hidden="true">
+                  <Skeleton className="h-5 w-40" />
+                  <Skeleton className="h-[5.25rem] w-full rounded-xl" />
+                  <Skeleton className="h-[5.25rem] w-full rounded-xl" />
+                  <Skeleton className="h-[5.25rem] w-full rounded-xl" />
+                </div>
+                <Skeleton className="h-14 w-full rounded-xl" />
+              </div>
+            </div>
+          </div>
+        </EcommerceTemplate>
+      </>
+    )
+  }
 
   if (logic.loading) {
     return (
@@ -171,18 +252,8 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
   const vendor = logic.product.vendor || logic.product.product_type
 
   const product = logic.product
-  const landing = getLanding(product.slug)
   // Con tarjetas de paquete, esa opción ya no se repite como botones
   const variantOptions = (product.options ?? []).filter((o: any) => o.name !== packOption)
-  // Galería: foto que abre, foto del paquete elegido y el resto de los mensajes
-  const productImages: string[] = logic.displayImages?.length ? logic.displayImages : [displayImage]
-  const packImage = (currentPack && packs?.items[currentPack]?.image) || productImages[0]
-  const gallery = landing?.gallery
-    ? [landing.gallery[0], { src: packImage, alt: `${product.title}${currentPack ? `, ${currentPack}` : ""}` }, ...landing.gallery.slice(1)]
-    : productImages.map((src, i) => ({ src, alt: `${product.title} ${i + 1}` }))
-  const accentStyle = landing?.accent
-    ? ({ "--accent": landing.accent } as React.CSSProperties)
-    : undefined
   const seoTitle = product.title
   const seoDescription = plainText(product.description, 160) || `Compra ${product.title} en ${storeName}.`
   const seoImage = product.images?.[0]
@@ -272,16 +343,7 @@ export const ProductPageUI = ({ logic }: ProductPageUIProps) => {
                   <BOGOLabel productId={logic.product.id} />
                 </div>
               )}
-              {landing?.bullets && landing.bullets.length > 0 && (
-                <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-secondary/70 p-3.5">
-                  {landing.bullets.map((b, i) => (
-                    <li key={i} className="flex items-start gap-2 text-[13px] leading-snug md:text-sm">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={3} />
-                      <span className="text-foreground/85">{b}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <LandingBullets items={landing?.bullets} />
             </div>
 
             {/* Selling Plan Selector */}

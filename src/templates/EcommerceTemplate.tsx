@@ -257,7 +257,8 @@ export const EcommerceTemplate = ({
         {children}
       </PageTemplate>
       
-      {showCart && <FloatingCart hideOnMobile={hideFloatingCartOnMobile} />}
+      {/* En la página de producto ya está el carrito del menú, y este taparía "Agregar al carrito" */}
+      {showCart && !isProductPage && <FloatingCart hideOnMobile={hideFloatingCartOnMobile} />}
     </>
   )
 }

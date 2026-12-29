@@ -7,7 +7,7 @@ import { useCart } from "@/contexts/CartContext"
 import type { CartProductItem } from "@/contexts/CartContext"
 import { useCheckout } from "@/hooks/useCheckout"
 import { useSettings } from "@/contexts/SettingsContext"
-import { Minus, Plus, Trash2, ExternalLink, Package, X, Loader2, Tag, RefreshCw, Gift } from "lucide-react"
+import { Minus, Plus, Trash2, ExternalLink, Package, X, Loader2, Tag, RefreshCw, Gift, Truck, ShieldCheck } from "lucide-react"
 import { useNavigate, Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { FreeShippingBar } from "@/components/ui/FreeShippingBar"
@@ -19,6 +19,8 @@ import { intervalLabel, calcSubscriptionPrice } from "@/lib/subscription-utils"
 import { usePriceRules } from "@/hooks/usePriceRules"
 import { calcItemUnitPrice } from "@/lib/price-rule-utils"
 import { BOGOGiftBanner } from "@/components/ui/BOGOGiftBanner"
+import { PaymentMethods } from "@/components/landing/PaymentMethods"
+import { getLanding } from "@/data/landings"
 
 interface CartSidebarProps {
   isOpen: boolean
@@ -37,6 +39,8 @@ export const CartSidebar = ({ isOpen, onClose }: CartSidebarProps) => {
   const [couponCode, setCouponCode] = useState("")
   const [discount, setDiscount] = useState<Discount | null>(null)
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false)
+  // El campo sale solo si lo piden: a la vista invita a irse a buscar un código
+  const [showCoupon, setShowCoupon] = useState(false)
 
   const handleValidateCoupon = useCallback(async () => {
     const code = couponCode.trim()
@@ -122,6 +126,10 @@ export const CartSidebar = ({ isOpen, onClose }: CartSidebarProps) => {
   const bogoRules = useMemo(() => priceRules.filter(r => r.rule_type === 'bogo'), [priceRules])
 
   const finalTotal = adjustedTotal
+
+  // La garantía de un producto solo se muestra si cubre todo lo que va en el carrito
+  const guarantees = state.items.map((i) => (i.type === 'product' ? getLanding(i.product.slug)?.guarantee : undefined))
+  const guarantee = guarantees[0] && guarantees.every((g) => g === guarantees[0]) ? guarantees[0] : undefined
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
@@ -308,7 +316,15 @@ export const CartSidebar = ({ isOpen, onClose }: CartSidebarProps) => {
               <div className="border-t p-6">
                 <div className="space-y-3">
                   {/* Discount code input */}
-                  {!discount ? (
+                  {!discount && !showCoupon ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowCoupon(true)}
+                      className="py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    >
+                      ¿Tienes un código de descuento?
+                    </button>
+                  ) : !discount ? (
                     <div className="flex gap-2">
                       <Input
                         placeholder="Código de descuento"
@@ -343,6 +359,17 @@ export const CartSidebar = ({ isOpen, onClose }: CartSidebarProps) => {
                     </div>
                   )}
 
+                  <div className="flex justify-between text-sm">
+                    <span className="flex items-center gap-2"><Truck className="h-4 w-4 text-muted-foreground" />Envío a todo México</span>
+                    <span className="font-semibold">Gratis</span>
+                  </div>
+                  {guarantee && (
+                    <p className="flex items-start gap-2 text-sm leading-snug">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span><span className="font-semibold">{guarantee.title}.</span> {guarantee.text}</span>
+                    </p>
+                  )}
+
                   <div className="flex justify-between font-semibold text-lg">
                     <span>Total</span>
                     <span>{formatMoney(finalTotal)}</span>
@@ -351,6 +378,7 @@ export const CartSidebar = ({ isOpen, onClose }: CartSidebarProps) => {
                 <Button className="w-full mt-4" size="lg" onClick={handleCreateCheckout} disabled={isCreatingOrder}>
                   {isCreatingOrder ? 'Procesando...' : 'Pagar'}
                 </Button>
+                <div className="mt-3"><PaymentMethods /></div>
               </div>
             </>
           )}

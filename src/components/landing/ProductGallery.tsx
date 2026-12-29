@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel"
+import type { LandingPhoto } from "@/data/landings"
 import { cn } from "@/lib/utils"
 
 /**
@@ -10,12 +11,15 @@ import { cn } from "@/lib/utils"
  */
 
 interface ProductGalleryProps {
-  images: { src: string; alt: string }[]
+  images: LandingPhoto[]
   /** "cover" para fotos hechas para la página; "contain" para fotos de catálogo. */
   fit?: "cover" | "contain"
   badge?: string
   focus?: { index: number; key: number } | null
 }
+
+/** Debe coincidir con el preload que pone productPages() en vite.config.ts (HERO_SIZES). */
+const SIZES = "(min-width: 1024px) 55vw, 100vw"
 
 export const ProductGallery = ({ images, fit = "contain", badge, focus }: ProductGalleryProps) => {
   const [api, setApi] = useState<CarouselApi>()
@@ -59,8 +63,12 @@ export const ProductGallery = ({ images, fit = "contain", badge, focus }: Produc
                   <img
                     src={image.src}
                     alt={image.alt}
+                    srcSet={image.small ? `${image.small} 800w, ${image.src} 1200w` : undefined}
+                    sizes={image.small ? SIZES : undefined}
                     loading={i < 2 ? "eager" : "lazy"}
-                    decoding="async"
+                    // La primera foto es lo que más pesa en la primera pantalla: va antes que todo
+                    {...{ fetchpriority: i === 0 ? "high" : "low" }}
+                    decoding={i === 0 ? "sync" : "async"}
                     className={cn("h-full w-full", object)}
                   />
                 </div>
@@ -94,7 +102,7 @@ export const ProductGallery = ({ images, fit = "contain", badge, focus }: Produc
                 i === current ? "border-accent" : "border-transparent hover:border-accent/40"
               )}
             >
-              <img src={image.src} alt="" decoding="async" className={cn("h-full w-full", object)} />
+              <img src={image.thumb ?? image.src} alt="" decoding="async" className={cn("h-full w-full", object)} />
             </button>
           ))}
         </div>
