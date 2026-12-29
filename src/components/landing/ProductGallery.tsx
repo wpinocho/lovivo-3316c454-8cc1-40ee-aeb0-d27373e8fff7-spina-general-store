@@ -19,7 +19,9 @@ interface ProductGalleryProps {
 }
 
 /** Debe coincidir con el preload que pone productPages() en vite.config.ts (HERO_SIZES). */
-const SIZES = "(min-width: 1024px) 55vw, 100vw"
+// En celular la foto ocupa todo el ancho, pero se declara 60vw para que baje la de 800 px:
+// la de 1200 le quita ancho de banda al precio y al botón de compra.
+const SIZES = "(min-width: 1024px) 55vw, 60vw"
 
 export const ProductGallery = ({ images, fit = "contain", badge, focus }: ProductGalleryProps) => {
   const [api, setApi] = useState<CarouselApi>()

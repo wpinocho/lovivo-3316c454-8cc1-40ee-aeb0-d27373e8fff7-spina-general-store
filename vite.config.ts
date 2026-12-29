@@ -74,7 +74,7 @@ const SITE_URL = (process.env.SITE_URL || process.env.VITE_SITE_URL || "https://
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const HERO_SIZES = "(min-width: 1024px) 55vw, 100vw"; // igual que SIZES en ProductGallery.tsx
+const HERO_SIZES = "(min-width: 1024px) 55vw, 60vw"; // igual que SIZES en ProductGallery.tsx
 
 // Primera pantalla en HTML puro: logo, foto y título se ven mientras baja el JavaScript.
 // Copia las medidas de EcommerceTemplate, ProductGallery y ProductPageUI (si cambian allá,
